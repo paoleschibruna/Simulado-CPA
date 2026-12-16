@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Simulado CPA 2026 — ANBIMA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 800: '#102a4c', 900: '#0a192f', 950: '#06101f' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+  <!-- App Root Container -->
+  <div id="app" class="flex-1 flex flex-col w-full max-w-2xl mx-auto"></div>
+
+  <!-- Custom Modal Container (Substitui alert/confirm) -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO DE QUESTÕES COMPLETO — 3 PROVAS x 50 QUESTÕES = 150 QUESTÕES
+    // =========================================================================
+    // Cada questão segue o padrão CPA 2026:
+    // m: Módulo (1=20%, 2=40%, 3=30%, 4=10%)
+    // t: 'caso' (Caso Prático) ou 'arvore' (Árvore de Decisão com diálogo)
+    // d: Array de falas [{s: 'Cliente'|'Profissional', text: '...'}] para Árvore de Decisão
+    // q: Enunciado completo
+    // o: 4 Alternativas [A, B, C, D]
+    // a: Índice da resposta correta (0=A, 1=B, 2=C, 3=D)
+    // e: Explicação didática completa
+
+    const MODULES_INFO = {
+      1: { name: 'Módulo 1: Estrutura e Dinâmica do SFN', short: 'M1 • SFN', weight: '20%', color: 'bg-blue-600' },
+      2: { name: 'Módulo 2: Produtos do Mercado Financeiro', short: 'M2 • Produtos', weight: '40%', color: 'bg-emerald-600' },
+      3: { name: 'Módulo 3: Relacionamento com o Cliente', short: 'M3 • Cliente', weight: '30%', color: 'bg-amber-600' },
+      4: { name: 'Módulo 4: Inovação e Desenvolvimento', short: 'M4 • Inovação', weight: '10%', color: 'bg-purple-600' }
+    };
+
+    const EXAMS_DATA = [
+      {
+        id: 'prova1',
+        title: 'Prova 1 — Edição Oficial 2026',
+        subtitle: 'Foco em Hierarquia SFN, CVM 175, Suitability e Open Finance',
+        questions: [
+          // --- PROVA 1: MÓDULO 1 (1 a 10) ---
+          {
+            id: 'p1_q1', m: 1, t: 'caso',
+            q: 'Durante uma reunião de planejamento, um gerente explica ao cliente que determinado órgão público é responsável por definir as metas anuais para a inflação e formular as diretrizes gerais da política monetária e cambial do país, sem executar fiscalização direta sobre os bancos. Esse órgão é o:',
+            o: ['Banco Central do Brasil (BCB).', 'Conselho Monetário Nacional (CMN).', 'Comissão de Valores Mobiliários (CVM).', 'Conselho Nacional de Seguros Privados (CNSP).'],
+            a: 1,
+            e: 'O Conselho Monetário Nacional (CMN) é o órgão normativo máximo do SFN, responsável por definir metas de inflação e diretrizes de moeda/crédito sem fiscalizar instituições. BCB, CVM e SUSEP são entidades supervisoras.'
+          },
+          {
+            id: 'p1_q2', m: 1, t: 'caso',
+            q: 'Uma instituição financeira deseja atuar como Banco Múltiplo no Brasil. De acordo com a regulamentação do CMN, para obter autorização de funcionamento nessa modalidade, a instituição deve constituir-se com no mínimo:',
+            o: ['Duas carteiras, sendo obrigatoriamente uma comercial ou de investimento.', 'Três carteiras, sendo obrigatoriamente uma de desenvolvimento e uma de crédito imobiliário.', 'Duas carteiras quaisquer, desde que ambas sejam voltadas exclusivamente ao crédito rural.', 'Quatro carteiras operacionais, com CNPJs distintos para cada departamento.'],
+            a: 0,
+            e: 'Um Banco Múltiplo deve operar no mínimo 2 carteiras, sendo obrigatoriamente uma comercial ou de investimento, sob um único CNPJ e balanço consolidado.'
+          },
+          {
+            id: 'p1_q3', m: 1, t: 'caso',
+            q: 'Um casal possui uma conta conjunta solidária com saldo de R$ 300.000,00 em CDB emitido pelo Banco Ômega, além de R$ 100.000,00 aplicados em um Fundo de Investimento Renda Fixa administrado pelo mesmo banco. Em caso de liquidação extrajudicial do Banco Ômega, qual será o valor total garantido pelo FGC para o casal?',
+            o: ['R$ 400.000,00.', 'R$ 300.000,00.', 'R$ 250.000,00 (sendo R$ 125.000,00 para cada titular).', 'R$ 500.000,00 (sendo R$ 250.000,00 para cada titular).'],
+            a: 2,
+            e: 'O FGC limita a garantia a R$ 250.000,00 por conta/conglomerado, divididos igualmente entre os titulares em contas conjuntas (R$ 125 mil para cada). Fundos de investimento não possuem cobertura do FGC.'
+          },
+          {
+            id: 'p1_q4', m: 1, t: 'caso',
+            q: 'Para conter pressões inflacionárias decorrentes do aquecimento excessivo da demanda, o Banco Central decide elevar a alíquota do depósito compulsório sobre os depósitos à vista dos bancos comerciais. O efeito imediato dessa medida no sistema financeiro é:',
+            o: ['O aumento do efeito multiplicador bancário e da oferta de crédito.', 'A redução dos recursos disponíveis nos bancos para empréstimos, enxugando a liquidez da economia.', 'A queda imediata da Taxa Selic Over no mercado interbancário.', 'O aumento do déficit primário do governo federal.'],
+            a: 1,
+            e: 'Elevar o depósito compulsório obriga os bancos a reterem maior parcela dos depósitos no BCB, reduzindo a moeda disponível para crédito (política monetária contracionista).'
+          },
+          {
+            id: 'p1_q5', m: 1, t: 'caso',
+            q: 'Um investidor aplicou em uma Letra Financeira que apresentou rentabilidade nominal líquida de 13,40% em um período de 12 meses, durante o qual a inflação medida pelo IPCA foi de 4,00%. A taxa real líquida auferida nessa operação foi de aproximadamente:',
+            o: ['9,40%.', '9,04%.', '9,85%.', '17,94%.'],
+            a: 1,
+            e: 'Pela Equação de Fisher: (1 + 0,1340) ÷ (1 + 0,0400) - 1 = 1,1340 ÷ 1,0400 - 1 = 0,09038 (9,04%). Nunca se faz apenas a subtração simples (13,4% - 4%).'
+          },
+          {
+            id: 'p1_q6', m: 1, t: 'caso',
+            q: 'Sobre a atuação da ANBIMA no mercado financeiro e de capitais brasileiro, é correto afirmar que seus códigos de regulação e melhores práticas:',
+            o: ['Substituem as resoluções do CMN e da CVM para as instituições associadas.', 'Têm caráter voluntário (autorregulação) e estabelecem padrões mais rigorosos que a legislação oficial, sem substituir os órgãos reguladores estatais.', 'Aplicam-se automaticamente a todas as instituições financeiras do país, mesmo às não aderentes, com poder de polícia estatal.', 'Limitam-se exclusivamente à fiscalização de cooperativas de crédito singulares.'],
+            a: 1,
+            e: 'A ANBIMA atua como autorreguladora privada de adesão voluntária, elevando padrões éticos e operacionais sem substituir a autoridade legal de BCB ou CVM.'
+          },
+          {
+            id: 'p1_q7', m: 1, t: 'caso',
+            q: 'No regime de câmbio flutuante adotado no Brasil, a taxa PTAX divulgada diariamente pelo Banco Central representa:',
+            o: ['A cotação fixa oficial obrigatória para todas as operações de comércio exterior do dia seguinte.', 'A taxa média aritmética das cotações de compra e venda do dólar apuradas pelo BCB em consultas diárias aos dealers de câmbio.', 'A taxa de juros cobrada nos empréstimos de redesconto do Banco Central.', 'O limite máximo de oscilação diária permitido para o dólar comercial na B3.'],
+            a: 1,
+            e: 'A PTAX é uma taxa de referência calculada pelo BCB com base na média das cotações coletadas em quatro janelas diárias junto aos dealers de câmbio.'
+          },
+          {
+            id: 'p1_q8', m: 1, t: 'caso',
+            q: 'Ao comparar dois sistemas de amortização para um financiamento imobiliário de mesmo prazo e taxa de juros, um cliente observa que, no Sistema de Amortização Constante (SAC), em comparação com a Tabela Price:',
+            o: ['As prestações são iguais do início ao fim do contrato, enquanto a amortização é decrescente.', 'A parcela de amortização do saldo devedor é constante e as prestações mensais são decrescentes ao longo do tempo.', 'Os juros pagos ao final do financiamento são maiores do que na Tabela Price.', 'A amortização só ocorre na última parcela do contrato.'],
+            a: 1,
+            e: 'No SAC, a amortização do principal é fixa e os juros caem mês a mês sobre o saldo devedor menor, gerando prestações decrescentes. Na Price, as parcelas são fixas.'
+          },
+          {
+            id: 'p1_q9', m: 1, t: 'caso',
+            q: 'Uma empresa analisa dois projetos mutuamente excludentes de investimento produtivo considerando uma Taxa Mínima de Atratividade (TMA) de 11% ao ano. O Projeto Alfa apresenta VPL de R$ 150.000,00 e TIR de 14,5% a.a., enquanto o Projeto Beta apresenta VPL de -R$ 20.000,00 e TIR de 9,8% a.a. Sob a ótica da viabilidade econômica:',
+            o: ['Apenas o Projeto Alfa é viável, pois possui VPL positivo e TIR superior ao custo de oportunidade (TMA).', 'Ambos os projetos são viáveis, pois apresentam TIR positiva.', 'Apenas o Projeto Beta é viável, pois exige menor retorno mínimo.', 'Nenhum dos projetos deve ser aceito, pois a TIR do Projeto Alfa é inferior a 15%.'],
+            a: 0,
+            e: 'Um projeto cria valor econômico somente quando o Valor Presente Líquido é positivo (VPL > 0) e a Taxa Interna de Retorno supera a TMA (TIR > TMA).'
+          },
+          {
+            id: 'p1_q10', m: 1, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Vi no noticiário que o Copom manteve a Meta da Taxa Selic em 10,50% ao ano, mas meu extrato mostrou que a Selic Over ficou em 10,40% e o CDI em 10,39%. Isso significa que o banco errou no cálculo da minha aplicação?' }
+            ],
+            q: 'Qual é a explicação tecnicamente correta do profissional certificado CPA?',
+            o: [
+              'Sim, houve erro operacional, pois o CDI e a Selic Over devem ser exatamente iguais à Meta Selic todos os dias.',
+              'Não houve erro. A Meta Selic é o objetivo definido pelo Copom, enquanto a Selic Over é a taxa efetiva negociada no mercado de títulos públicos e o CDI reflete os empréstimos entre bancos, ambos oscilando ligeiramente abaixo da meta.',
+              'Não houve erro, pois o CDI é definido pelo CMN uma vez por ano e a Selic Over é fixada pela CVM.',
+              'Sim, porque o CDI sempre deve render 1% acima da Meta da Taxa Selic.'
+            ],
+            a: 1,
+            e: 'A Meta Selic é a referência definida pelo Copom; a Selic Over (operações compromissadas com títulos públicos) e o CDI (empréstimos interbancários privados) são taxas efetivas de mercado que acompanham a meta de perto.'
+          },
+
+          // --- PROVA 1: MÓDULO 2 (11 a 30) ---
+          {
+            id: 'p1_q11', m: 2, t: 'caso',
+            q: 'Um investidor adquiriu um título Tesouro IPCA+ com Juros Semestrais (NTN-B) e pretende mantê-lo até a data de vencimento. Sobre o fluxo financeiro e a tributação desse título, afirma-se corretamente que:',
+            o: ['Os cupons semestrais recebidos são isentos de Imposto de Renda para pessoas físicas.', 'Cada cupom semestral sofre retenção de IR na fonte conforme a tabela regressiva contada a partir da data da aplicação inicial.', 'O título não possui risco de marcação a mercado mesmo se o investidor decidir vendê-lo antes do vencimento.', 'A rentabilidade é 100% prefixada, sem qualquer atualização pelo índice de inflação.'],
+            a: 1,
+            e: 'Na NTN-B, cada pagamento semestral de cupom sofre retenção de IR na fonte seguindo a tabela regressiva (22,5% a 15%) calculada pelo prazo decorrido desde a compra do título.'
+          },
+          {
+            id: 'p1_q12', m: 2, t: 'caso',
+            q: 'Uma pessoa física aplicou R$ 50.000,00 em um CDB pós-fixado de liquidez diária e solicitou o resgate total exatamente 20 dias corridos após a aplicação. Sobre os rendimentos auferidos nesse período incidirão:',
+            o: ['Apenas Imposto de Renda à alíquota de 22,5%, pois o IOF foi extinto para pessoas físicas.', 'Primeiro o IOF regressivo (correspondente ao 20º dia) sobre o rendimento bruto, e em seguida o Imposto de Renda de 22,5% sobre o rendimento líquido de IOF.', 'Primeiro o Imposto de Renda de 15% e depois o IOF fixo de 1% ao dia.', 'Apenas IOF, havendo isenção de Imposto de Renda para aplicações inferiores a 30 dias.'],
+            a: 1,
+            e: 'Em resgates antes de 30 dias, incide primeiro o IOF regressivo (tabela de 1 a 29 dias) sobre o lucro bruto e depois o IR (22,5% até 180 dias) sobre o rendimento descontado do IOF.'
+          },
+          {
+            id: 'p1_q13', m: 2, t: 'caso',
+            q: 'Ao comparar uma Letra de Crédito Imobiliário (LCI) e um Certificado de Recebíveis Imobiliários (CRI) para um cliente pessoa física, o profissional deve destacar como principal diferença entre eles que:',
+            o: ['A LCI é emitida por instituição financeira e conta com cobertura do FGC, enquanto o CRI é emitido por companhia securitizadora e não possui cobertura do FGC.', 'A LCI paga IR regressivo na fonte, enquanto o CRI é isento de IR para pessoas físicas.', 'O CRI possui cobertura do FGC até R$ 250 mil, enquanto a LCI não possui garantia alguma.', 'Ambos são títulos públicos emitidos pelo Tesouro Nacional.'],
+            a: 0,
+            e: 'Ambos são isentos de IR para PF e têm lastro imobiliário, mas apenas a LCI é emitida por banco e coberta pelo FGC; o CRI é emitido por securitizadora e não tem FGC.'
+          },
+          {
+            id: 'p1_q14', m: 2, t: 'caso',
+            q: 'Uma empresa de infraestrutura emite Debêntures Incentivadas (Lei nº 12.431/11) para financiar uma linha de transmissão de energia elétrica. Para o investidor pessoa física que adquire esses títulos, a tributação incidente sobre os rendimentos é:',
+            o: ['Alíquota única de 15% retida na fonte no vencimento.', 'Tabela regressiva de 22,5% a 15% conforme o prazo de aplicação.', 'Isenção de Imposto de Renda (alíquota zero).', 'Tabela progressiva de 0% a 27,5% na declaração anual.'],
+            a: 2,
+            e: 'Debêntures Incentivadas destinadas a projetos prioritários de infraestrutura contam com isenção total de IR (alíquota zero) para investidores pessoas físicas.'
+          },
+          {
+            id: 'p1_q15', m: 2, t: 'caso',
+            q: 'Uma companhia aberta realizou uma oferta pública inicial de ações (IPO) para captar recursos destinados à construção de uma nova fábrica. Essa operação ocorre no mercado:',
+            o: ['Secundário, no qual os recursos são transferidos diretamente entre investidores na B3.', 'Primário, no qual os recursos captados ingressam diretamente no caixa da empresa emissora.', 'De balcão não organizado, sem registro na CVM.', 'Interbancário, restrito a instituições financeiras autorizadas pelo BCB.'],
+            a: 1,
+            e: 'No mercado primário (IPO ou Follow-on), há emissão de novos títulos e os recursos vão para o caixa da empresa. O mercado secundário apenas dá liquidez entre investidores.'
+          },
+          {
+            id: 'p1_q16', m: 2, t: 'caso',
+            q: 'Um acionista minoritário detém ações ordinárias (ON) de uma companhia listada no segmento tradicional da B3. Caso ocorra a alienação do controle acionário dessa empresa, a Lei das S.A. assegura a esse acionista o direito de tag along, que consiste em receber uma oferta pública de aquisição por, no mínimo:',
+            o: ['100% do valor pago por ação integrante do bloco de controle.', '80% do valor pago por ação integrante do bloco de controle.', '50% do valor patrimonial contábil da companhia.', '100% do valor da cotação média dos últimos 12 meses na bolsa.'],
+            a: 1,
+            e: 'A Lei das S.A. garante o direito de tag along mínimo de 80% do valor pago pelas ações do bloco controlador aos detentores de ações ordinárias (ON).'
+          },
+          {
+            id: 'p1_q17', m: 2, t: 'caso',
+            q: 'Em maio, um investidor pessoa física vendeu R$ 25.000,00 em ações no mercado à vista (operações normais / swing trade), apurando ganho líquido de R$ 4.000,00. No mesmo mês, realizou uma operação de day trade com ações, obtendo ganho líquido de R$ 1.000,00. O valor total de Imposto de Renda a ser recolhido pelo investidor via DARF até o último dia útil de junho é de:',
+            o: ['R$ 800,00 (R$ 600,00 referentes ao swing trade à alíquota de 15% + R$ 200,00 referentes ao day trade à alíquota de 20%).', 'R$ 200,00, pois o ganho no swing trade é isento de IR independentemente do volume vendido.', 'R$ 750,00 (15% sobre o ganho total de R$ 5.000,00).', 'R$ 1.000,00 (20% sobre o ganho total de R$ 5.000,00).'],
+            a: 0,
+            e: 'Como as vendas em swing trade superaram R$ 20.000,00 no mês, incide 15% sobre R$ 4.000 (R$ 600). No day trade não há isenção e incide 20% sobre R$ 1.000 (R$ 200). Total = R$ 800,00.'
+          },
+          {
+            id: 'p1_q18', m: 2, t: 'caso',
+            q: 'De acordo com a Resolução CVM nº 175, um fundo de investimento pode ser estruturado com diferentes classes de cotas. Caso uma dessas classes sofra perdas severas que superem seu próprio patrimônio líquido devido a operações com derivativos:',
+            o: ['O patrimônio das demais classes do mesmo fundo será automaticamente utilizado para cobrir o prejuízo.', 'Cada classe possui patrimônio segregado, respondendo exclusivamente por suas próprias obrigações sem contaminar as outras classes.', 'O administrador fiduciário deve cobrir o prejuízo com recursos próprios em até 24 horas.', 'O FGC assume o saldo negativo da classe até o limite de R$ 250 mil por cotista.'],
+            a: 1,
+            e: 'Uma das principais inovações da CVM 175 é a segregação patrimonial por classe de cotas: cada classe responde apenas por suas próprias obrigações.'
+          },
+          {
+            id: 'p1_q19', m: 2, t: 'caso',
+            q: 'Um cotista investe em um Fundo de Investimento Financeiro (FIF) classificado tributariamente como de Longo Prazo. Nos meses de maio e novembro, ocorrerá a cobrança do come-cotas mediante redução da quantidade de cotas equivalente à alíquota de:',
+            o: ['20%.', '15%.', '22,5%.', '10%.'],
+            a: 1,
+            e: 'O come-cotas incide semestralmente (maio e novembro) pela menor alíquota de cada categoria: 15% para Fundos de Longo Prazo e 20% para Fundos de Curto Prazo.'
+          },
+          {
+            id: 'p1_q20', m: 2, t: 'caso',
+            q: 'Qual das categorias de fundos de investimento listadas abaixo NÃO está sujeita à antecipação semestral de Imposto de Renda (come-cotas), sendo tributada exclusivamente no momento do resgate das cotas?',
+            o: ['Fundo de Renda Fixa Simples.', 'Fundo Multimercado Macro.', 'Fundo de Investimento em Ações (FIA).', 'Fundo Cambial Dólar.'],
+            a: 2,
+            e: 'Fundos de Ações (carteira com no mínimo 67% em ações) não possuem come-cotas semestral; pagam alíquota única de 15% de IR exclusivamente no resgate.'
+          },
+          {
+            id: 'p1_q21', m: 2, t: 'caso',
+            q: 'No funcionamento de um fundo de investimento, compete ao Gestor de Recursos (em oposição ao Administrador Fiduciário):',
+            o: ['Constituir o fundo, elaborar o regulamento e representar o fundo perante a CVM.', 'Selecionar, comprar e vender os ativos financeiros que compõem a carteira, respeitando a política de investimento do regulamento.', 'Realizar a guarda física e escritural dos títulos e calcular o valor diário da cota.', 'Auditar as demonstrações contábeis anuais do fundo de forma independente.'],
+            a: 1,
+            e: 'O Gestor é responsável pela tomada de decisão de investimento (compra e venda de ativos); o Administrador responde pela representação legal e conformidade; o Custodiante guarda os ativos.'
+          },
+          {
+            id: 'p1_q22', m: 2, t: 'caso',
+            q: 'Uma profissional autônoma isenta de Imposto de Renda (não apresenta declaração completa) deseja iniciar uma reserva de longo prazo para aposentadoria e pretende aplicar R$ 800,00 por mês durante 20 anos. O plano mais adequado ao seu perfil fiscal é o:',
+            o: ['PGBL com tabela regressiva, para abater 12% da renda bruta na declaração anual.', 'VGBL com tabela regressiva, pois não há benefício fiscal na entrada e o IR no resgate incidirá apenas sobre os rendimentos, alcançando 10% após 10 anos.', 'PGBL com tabela progressiva, pois o imposto incide somente sobre os rendimentos.', 'VGBL com tabela progressiva, para obter isenção total do imposto no resgate acima de 10 anos.'],
+            a: 1,
+            e: 'Para isentos ou quem faz declaração simplificada, o VGBL é indicado porque tributa apenas os rendimentos no resgate. Para 20 anos, a tabela regressiva chega à alíquota mínima de 10%.'
+          },
+          {
+            id: 'p1_q23', m: 2, t: 'caso',
+            q: 'Um participante de um plano PGBL optou pelo regime de tributação progressivo. Ao solicitar um resgate parcial de R$ 30.000,00 (sendo R$ 20.000,00 de principal e R$ 10.000,00 de rendimentos), a seguradora reterá na fonte a título de antecipação de IR o valor de:',
+            o: ['R$ 4.500,00 (15% sobre o valor total resgatado de R$ 30.000,00, sujeito a ajuste na declaração anual).', 'R$ 1.500,00 (15% apenas sobre os rendimentos de R$ 10.000,00).', 'R$ 10.500,00 (35% sobre o valor total resgatado).', 'R$ 3.000,00 (10% definitivo sobre o valor total).'],
+            a: 0,
+            e: 'No PGBL, o IR incide sobre o valor total resgatado. Na tabela progressiva, há retenção de 15% na fonte como antecipação (15% × R$ 30.000 = R$ 4.500), ajustada na declaração anual.'
+          },
+          {
+            id: 'p1_q24', m: 2, t: 'caso',
+            q: 'Um cliente aplicou em um título Tesouro Prefixado (LTN) com vencimento em 3 anos. Seis meses depois, o mercado passou a projetar forte queda na Taxa Selic para os próximos anos. Caso o cliente decida vender o título antecipadamente no mercado secundário hoje, ele provavelmente:',
+            o: ['Sofrerá deságio (prejuízo na marcação a mercado), pois a queda dos juros reduz o preço dos títulos prefixados.', 'Obterá ágio (ganho de marcação a mercado), pois a queda das taxas de juros futuras valoriza o preço unitário de títulos prefixados já emitidos.', 'Receberá exatamente o valor aplicado sem qualquer variação, pois títulos públicos não têm marcação a mercado.', 'Pagará multa contratual de 10% ao Tesouro Nacional pelo resgate antecipado.'],
+            a: 1,
+            e: 'Taxa e preço caminham em direções opostas na marcação a mercado: se os juros futuros caem, um título prefixado antigo com taxa mais alta se valoriza (ágio).'
+          },
+          {
+            id: 'p1_q25', m: 2, t: 'caso',
+            q: 'Em relação aos Fundos de Investimento Imobiliário (FIIs) negociados na B3, os rendimentos distribuídos periodicamente aos cotistas pessoas físicas são isentos de Imposto de Renda desde que:',
+            o: ['O cotista não possua 10% ou mais das cotas do fundo, as cotas sejam negociadas exclusivamente em bolsa ou balcão organizado e o fundo possua no mínimo 100 cotistas.', 'O fundo invista apenas em títulos públicos federais e tenha menos de 50 cotistas.', 'O ganho de capital na venda das cotas na bolsa também seja isento até R$ 20.000,00 por mês.', 'O cotista mantenha as cotas por no mínimo 720 dias sem negociação.'],
+            a: 0,
+            e: 'A isenção de IR nos dividendos mensais de FII para PF exige: negociação em bolsa/balcão organizado, mínimo de 100 cotistas no fundo e o cotista deter menos de 10% das cotas.'
+          },
+          {
+            id: 'p1_q26', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Recebi R$ 15.000,00 de dividendos das minhas ações na B3 e R$ 5.000,00 de Juros sobre Capital Próprio (JCP). Preciso emitir algum DARF para pagar Imposto de Renda sobre esses valores?' }
+            ],
+            q: 'Qual a orientação tecnicamente correta do profissional certificado CPA?',
+            o: [
+              'Sim, você deve recolher 15% sobre os R$ 20.000,00 totais via DARF até o último dia útil do mês seguinte.',
+              'Não precisa emitir DARF. Os dividendos são isentos de IR para pessoa física, e os JCP já sofreram retenção definitiva de 15% na fonte pela própria empresa pagadora.',
+              'Você deve recolher 15% via DARF apenas sobre os dividendos, pois os JCP são isentos.',
+              'Ambos os proventos são isentos se a soma mensal não ultrapassar R$ 20.000,00.'
+            ],
+            a: 1,
+            e: 'Dividendos são isentos de IR na PF e JCP sofrem retenção exclusiva de 15% na fonte pela companhia pagadora, dispensando qualquer recolhimento adicional via DARF.'
+          },
+          {
+            id: 'p1_q27', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Quero fazer um plano de previdência PGBL hoje, mas ainda não sei se vou resgatar tudo daqui a 3 anos ou se vou deixar por 15 anos. Preciso escolher entre a tabela progressiva e a regressiva agora na contratação?' }
+            ],
+            q: 'Qual é a resposta correta de acordo com a legislação atual da previdência complementar?',
+            o: [
+              'Sim, a escolha é obrigatória no ato da proposta e não pode ser alterada posteriormente.',
+              'Não. Você pode exercer a opção pelo regime tributário até o momento do primeiro resgate ou do início do recebimento do benefício.',
+              'Você pode alternar livremente entre a tabela regressiva e a progressiva todos os anos na declaração de IR.',
+              'Não há escolha: todo plano PGBL segue obrigatoriamente a tabela regressiva.'
+            ],
+            a: 1,
+            e: 'Pela legislação vigente, o participante pode optar pelo regime tributário (progressivo ou regressivo) até o momento do primeiro resgate ou recebimento do benefício.'
+          },
+          {
+            id: 'p1_q28', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Tenho R$ 200 mil no banco e quero aplicar em um COE atrelado à variação do S&P 500 com capital protegido. Se o banco emissor quebrar antes do vencimento, o FGC cobre até R$ 250 mil, certo?' }
+            ],
+            q: 'Qual deve ser a fala correta do profissional?',
+            o: [
+              'Correto. O COE emitido por banco comercial tem cobertura integral do FGC até R$ 250 mil.',
+              'Não. O COE não possui garantia do FGC; a proteção do capital nominal no vencimento depende da capacidade de pagamento do banco emissor.',
+              'O FGC cobre 50% do valor aplicado em COE e a B3 garante os outros 50%.',
+              'Sim, desde que o COE tenha prazo superior a 360 dias.'
+            ],
+            a: 1,
+            e: 'O Certificado de Operações Estruturadas (COE) não conta com garantia do FGC. O investidor está exposto ao risco de crédito da instituição financeira emissora.'
+          },
+          {
+            id: 'p1_q29', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Apliquei R$ 10.000,00 em um Fundo Multimercado há 1 ano e ele rendeu 10%. No mês passado, veio o come-cotas e diminuiu a quantidade de cotas no meu extrato. O banco cobrou uma taxa extra de administração?' }
+            ],
+            q: 'Como o profissional deve explicar o ocorrido?',
+            o: [
+              'Sim, é a taxa de performance semestral cobrada pelo gestor do fundo.',
+              'Não é tarifa do banco. É o come-cotas, uma antecipação semestral obrigatória do Imposto de Renda cobrada pela Receita Federal em maio e novembro por meio da redução de cotas.',
+              'Foi um ajuste negativo da marcação a mercado que será devolvido no mês seguinte.',
+              'É a cobrança semestral do IOF incidente sobre fundos multimercado.'
+            ],
+            a: 1,
+            e: 'O come-cotas é um recolhimento tributário (antecipação semestral de IR em maio e novembro) descontado em quantidade de cotas, não uma tarifa bancária.'
+          },
+          {
+            id: 'p1_q30', m: 2, t: 'caso',
+            q: 'Um investidor aplica em um Fundo de Renda Fixa Referenciado DI que cobra taxa de administração de 0,30% ao ano. Sobre a divulgação da rentabilidade diária e mensal desse fundo nos extratos, a regra determina que:',
+            o: ['A rentabilidade divulgada já é líquida da taxa de administração, porém bruta de Imposto de Renda.', 'A rentabilidade divulgada é bruta tanto da taxa de administração quanto do Imposto de Renda.', 'A rentabilidade divulgada já desconta o Imposto de Renda, mas não desconta a taxa de administração.', 'A taxa de administração é cobrada apenas se o fundo superar o CDI no semestre.'],
+            a: 0,
+            e: 'A taxa de administração é provisionada diariamente no cálculo da cota; portanto, a rentabilidade divulgada já é líquida de taxa de administração, mas bruta de impostos (IR/IOF).'
+          },
+
+          // --- PROVA 1: MÓDULO 3 (31 a 45) ---
+          {
+            id: 'p1_q31', m: 3, t: 'caso',
+            q: 'Conforme a Resolução CVM nº 30, ao avaliar a adequação de um produto de investimento ao perfil do cliente (suitability), o profissional deve verificar três pilares essenciais:',
+            o: ['Idade, estado civil e profissão do investidor.', 'Objetivos de investimento, situação financeira e conhecimento/experiência sobre o produto.', 'Score de crédito no Serasa, saldo em conta corrente e limite do cartão.', 'Histórico de rentabilidade passada dos fundos, taxa Selic atual e cotação do dólar.'],
+            a: 1,
+            e: 'A Resolução CVM 30 estabelece três pilares obrigatórios para o API: objetivos de investimento, situação financeira e conhecimento/experiência do cliente.'
+          },
+          {
+            id: 'p1_q32', m: 3, t: 'caso',
+            q: 'Um cliente possui perfil conservador vigente. Ele procura a agência solicitando, por iniciativa própria, a aplicação de R$ 50.000,00 em um Fundo de Ações setorial (perfil arrojado). De acordo com a CVM 30, a instituição financeira:',
+            o: ['Deve bloquear definitivamente a operação, proibindo o cliente de aplicar em qualquer produto fora de seu perfil.', 'Pode executar a ordem desde que alerte previamente o cliente sobre a inadequação do produto ao seu perfil e obtenha declaração expressa de ciência antes da operação.', 'Deve recomendar o fundo e alterar automaticamente o perfil do cliente para arrojado sem informá-lo.', 'Pode realizar a aplicação sem qualquer termo de ciência, pois a iniciativa partiu do cliente.'],
+            a: 1,
+            e: 'É vedado recomendar ativo desenquadrado, mas se o cliente insistir por iniciativa própria, a operação pode ser executada mediante alerta prévio e declaração expressa de ciência.'
+          },
+          {
+            id: 'p1_q33', m: 3, t: 'caso',
+            q: 'De acordo com as regras da CVM, a validade máxima da Análise de Perfil do Investidor (API) antes da necessidade de nova atualização cadastral de perfil é de:',
+            o: ['12 meses.', '24 meses.', '36 meses.', '48 meses.'],
+            a: 1,
+            e: 'O questionário de Análise de Perfil do Investidor (API / Suitability) deve ser atualizado em intervalos máximos de 24 meses.'
+          },
+          {
+            id: 'p1_q34', m: 3, t: 'caso',
+            q: 'Ao elaborar o balanço patrimonial pessoal de uma cliente, o planejador constata que ela possui R$ 18.000,00 em ativos líquidos de curto prazo e R$ 24.000,00 em dívidas vencendo nos próximos 12 meses (incluindo cheque especial e parcelamento de fatura). Seu índice de liquidez corrente é de:',
+            o: ['1,33 — indicando folga financeira imediata para investir em renda variável.', '0,75 — indicando insuficiência de recursos de curto prazo para cobrir as obrigações imediatas e necessidade de priorizar a reestruturação das dívidas.', '0,25 — indicando que apenas 25% do patrimônio está comprometido com dívidas.', '1,00 — indicando equilíbrio perfeito entre receitas e despesas mensais.'],
+            a: 1,
+            e: 'Liquidez Corrente = Ativos de Curto Prazo ÷ Passivos de Curto Prazo = 18.000 ÷ 24.000 = 0,75. Abaixo de 1,0 indica falta de liquidez imediata para cobrir dívidas de 12 meses.'
+          },
+          {
+            id: 'p1_q35', m: 3, t: 'caso',
+            q: 'Na construção de um planejamento financeiro pessoal saudável, qual deve ser a ordem lógica de prioridades antes de alocar recursos em ativos de maior risco e baixa liquidez?',
+            o: ['Investir em ações -> formar reserva de emergência -> quitar crédito rotativo.', 'Quitar dívidas caras (rotativo e cheque especial) -> constituir reserva de emergência (3 a 12 meses de gastos) -> investir para objetivos de médio/longo prazo.', 'Contratar previdência privada -> aplicar em debêntures sem liquidez -> pagar o mínimo do cartão de crédito.', 'Comprar criptoativos -> investir em FIIs -> formar reserva de emergência.'],
+            a: 1,
+            e: 'Primeiro eliminam-se dívidas de juros extorsivos (rotativo/cheque especial), depois forma-se a reserva de emergência líquida e conservadora, e só então parte-se para risco.'
+          },
+          {
+            id: 'p1_q36', m: 3, t: 'caso',
+            q: 'Um investidor acompanha diariamente o noticiário econômico e realiza dezenas de compras e vendas de ações toda semana por acreditar que consegue prever os movimentos de curto prazo do mercado melhor que os gestores profissionais, acabando por corroer sua rentabilidade com corretagem e emolumentos. Esse comportamento reflete o viés de:',
+            o: ['Aversão à perda.', 'Excesso de confiança (overconfidence).', 'Ancoragem.', 'Efeito manada.'],
+            a: 1,
+            e: 'Superestimar a própria capacidade de prever o mercado e girar excessivamente a carteira (overtrading) caracteriza o viés do excesso de confiança.'
+          },
+          {
+            id: 'p1_q37', m: 3, t: 'caso',
+            q: 'Durante uma forte queda da bolsa, diversos investidores resgatam suas cotas de fundos de ações simultaneamente apenas porque viram amigos e influenciadores fazendo o mesmo, sem avaliar os fundamentos de longo prazo de suas carteiras. Esse fenômeno é conhecido nas finanças comportamentais como:',
+            o: ['Efeito manada.', 'Contabilidade mental.', 'Ancoragem.', 'Viés de confirmação.'],
+            a: 0,
+            e: 'Imitar o comportamento da maioria (euforia nas altas ou pânico nas quedas) sem análise crítica própria é o efeito manada.'
+          },
+          {
+            id: 'p1_q38', m: 3, t: 'caso',
+            q: 'A Resolução CMN nº 4.949 estabelece princípios de conduta ética no relacionamento com clientes e usuários de produtos financeiros. Constituem práticas expressamente vedadas por essa norma:',
+            o: ['Informar claramente os custos operacionais e riscos de liquidez antes da contratação.', 'Condicionar a concessão de um financiamento à contratação de um título de capitalização ou seguro (venda casada) e omitir riscos relevantes do produto.', 'Oferecer produtos compatíveis com a capacidade financeira do cliente.', 'Disponibilizar canais eficientes para cancelamento e atendimento de reclamações.'],
+            a: 1,
+            e: 'A Resolução CMN 4.949 proíbe a venda casada, a omissão de riscos relevantes e a oferta de produtos inadequados à realidade do consumidor.'
+          },
+          {
+            id: 'p1_q39', m: 3, t: 'caso',
+            q: 'No âmbito da Prevenção à Lavagem de Dinheiro e ao Financiamento do Terrorismo (PLD/FTP), quando um criminoso realiza diversas transferências eletrônicas entre empresas de fachada em diferentes jurisdições para disfarçar a origem ilícita dos recursos já inseridos no sistema financeiro, caracteriza-se a etapa de:',
+            o: ['Colocação.', 'Ocultação (ou estratificação).', 'Integração.', 'Internalização.'],
+            a: 1,
+            e: 'As 3 fases são: 1) Colocação (entrada no sistema), 2) Ocultação/Estratificação (movimentações complexas para apagar o rastro) e 3) Integração (retorno à economia formal).'
+          },
+          {
+            id: 'p1_q40', m: 3, t: 'caso',
+            q: 'Ao identificar uma movimentação financeira atípica com indícios de lavagem de dinheiro, a instituição financeira deve comunicar a operação ao COAF no prazo de até:',
+            o: ['24 horas a contar da conclusão da análise que caracterizou a atipicidade, mantendo sigilo absoluto perante o cliente.', '30 dias úteis, enviando cópia da comunicação ao endereço residencial do cliente.', '48 horas, após obter autorização expressa do correntista envolvido.', '10 dias corridos, mediante publicação no diário oficial.'],
+            a: 0,
+            e: 'A comunicação ao COAF deve ser feita em até 24 horas após a conclusão da análise interna, sendo estritamente vedado dar ciência ao cliente.'
+          },
+          {
+            id: 'p1_q41', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Preciso de um empréstimo pessoal urgente para reformar minha casa. O gerente da outra agência disse que só libera a taxa reduzida se eu aplicar R$ 5.000,00 em um título de capitalização hoje. Isso é permitido?' }
+            ],
+            q: 'Qual a resposta ética e regulatória correta do profissional certificado CPA?',
+            o: [
+              'Sim, é uma prática comercial padrão autorizada pelo Banco Central para fidelização.',
+              'Não. Condicionar a contratação de um produto ou serviço à aquisição de outro configura venda casada, prática vedada pelo Código de Defesa do Consumidor e pela Resolução CMN nº 4.949.',
+              'É permitido desde que o título de capitalização tenha prazo inferior a 12 meses.',
+              'Sim, desde que o cliente tenha perfil moderado ou arrojado.'
+            ],
+            a: 1,
+            e: 'Condicionar a concessão de crédito ou taxa diferenciada à compra de título de capitalização ou seguro configura venda casada ilegal.'
+          },
+          {
+            id: 'p1_q42', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Estou com R$ 8.000,00 de dívida no crédito rotativo do cartão de crédito e recebi R$ 8.000,00 de bônus no trabalho. Pensei em deixar a dívida rolando e aplicar o bônus num CDB que rende 100% do CDI para não ficar sem dinheiro guardado. O que você acha?' }
+            ],
+            q: 'Qual a recomendação financeira tecnicamente mais adequada?',
+            o: [
+              'Excelente ideia, pois o rendimento do CDB a 100% do CDI supera os juros do crédito rotativo.',
+              'Recomendo quitar imediatamente a dívida do rotativo. Os juros do crédito rotativo são muito superiores ao retorno de qualquer aplicação conservadora, gerando perda líquida garantida se você mantiver a dívida.',
+              'Aplique metade em ações e pague apenas o mínimo da fatura do cartão.',
+              'Deixe os R$ 8.000,00 na poupança e negocie o rotativo apenas daqui a um ano.'
+            ],
+            a: 1,
+            e: 'O crédito rotativo do cartão possui uma das taxas mais altas do mercado; manter essa dívida enquanto aplica a 100% do CDI gera destruição patrimonial certa.'
+          },
+          {
+            id: 'p1_q43', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Estou com receio de investir neste fundo multimercado porque li que ele teve rentabilidade negativa em dois meses do ano passado. Você pode me assegurar por escrito que não haverá prejuízo nos próximos 12 meses?' }
+            ],
+            q: 'Como o profissional certificado deve conduzir o diálogo?',
+            o: [
+              'Posso assinar uma declaração garantindo no mínimo o retorno da poupança.',
+              'Não posso prometer nem garantir rentabilidade futura. Rentabilidade passada não é garantia de retorno futuro, e fundos multimercado possuem volatilidade inerente à sua estratégia.',
+              'Garanto que não haverá perda se você mantiver o dinheiro aplicado por pelo menos 6 meses.',
+              'Fique tranquilo, pois o FGC reembolsa qualquer mês em que a cota do fundo fechar negativa.'
+            ],
+            a: 1,
+            e: 'É antiético e proibido pelas regras ANBIMA/CVM prometer rentabilidade futura em fundos de investimento ou renda variável.'
+          },
+          {
+            id: 'p1_q44', m: 3, t: 'caso',
+            q: 'Um cliente pergunta qual a diferença entre um investidor comum (varejo) e um Investidor Qualificado segundo a regulamentação da CVM. A definição correta estabelece que Investidor Qualificado é, entre outros, a pessoa física ou jurídica que possua investimentos financeiros em valor superior a:',
+            o: ['R$ 100.000,00 e ateste essa condição por escrito.', 'R$ 1.000.000,00 e ateste por escrito sua condição de investidor qualificado.', 'R$ 10.000.000,00, independentemente de termo escrito.', 'R$ 250.000,00 aplicados exclusivamente em títulos públicos.'],
+            a: 1,
+            e: 'Pela CVM, Investidor Qualificado é quem possui mais de R$ 1.000.000,00 em investimentos financeiros e assina termo atestando essa condição (além de profissionais certificados aprovados).'
+          },
+          {
+            id: 'p1_q45', m: 3, t: 'caso',
+            q: 'Um profissional certificado CPA identifica que um cliente cadastrado como "estudante sem renda" passou a receber transferências fracionadas de dezenas de terceiros desconhecidos totalizando R$ 400.000,00 em três dias, sacando tudo em espécie logo em seguida. O dever legal do profissional é:',
+            o: ['Ligar para o cliente questionando se o dinheiro é proveniente de atividade ilícita.', 'Reportar imediatamente a atipicidade aos canais internos de compliance/PLD da instituição para análise e comunicação ao COAF, sem alertar o cliente.', 'Ignorar a movimentação, pois valores recebidos via Pix já são fiscalizados automaticamente pela Receita Federal.', 'Encerrar a conta e informar o cliente por escrito sobre a suspeita de lavagem de dinheiro.'],
+            a: 1,
+            e: 'Movimentação incompatível com a renda declarada e saques em espécie devem ser reportados internamente ao compliance/PLD para análise e envio ao COAF sob total sigilo.'
+          },
+
+          // --- PROVA 1: MÓDULO 4 (46 a 50) ---
+          {
+            id: 'p1_q46', m: 4, t: 'caso',
+            q: 'No ecossistema do Open Finance e do Open Investment regulamentado pelo Banco Central do Brasil, o compartilhamento de dados financeiros do cliente entre instituições participantes:',
+            o: ['Ocorre de forma automática entre todos os bancos sem necessidade de autorização do correntista.', 'Depende de consentimento prévio, expresso e específico do cliente, possui prazo determinado, é gratuito e pode ser revogado a qualquer momento.', 'Exige o pagamento de taxa mensal de adesão pelo cliente à instituição receptora dos dados.', 'Transfere a titularidade dos dados bancários do cliente para as instituições financeiras.'],
+            a: 1,
+            e: 'No Open Finance, o cliente é o dono dos dados; o compartilhamento exige consentimento prévio, expresso, específico, gratuito e revogável a qualquer momento.'
+          },
+          {
+            id: 'p1_q47', m: 4, t: 'caso',
+            q: 'Sobre os criptoativos (como Bitcoin e Ethereum) e o Marco Legal dos Ativos Virtuais no Brasil, é correto afirmar que:',
+            o: ['Contam com garantia do FGC até R$ 250 mil quando adquiridos por meio de instituições financeiras autorizadas.', 'São ativos digitais descentralizados que não possuem curso legal forçado nem garantia do FGC, apresentando elevada volatilidade.', 'Possuem lastro em ouro mantido nas reservas internacionais do Banco Central.', 'São considerados títulos públicos federais isentos de qualquer tributação.'],
+            a: 1,
+            e: 'Criptoativos não possuem lastro soberano, nem curso legal forçado, nem proteção do FGC, sendo caracterizados por alta volatilidade.'
+          },
+          {
+            id: 'p1_q48', m: 4, t: 'caso',
+            q: 'Uma empresa listada na B3 publica seu relatório anual destacando metas de redução de emissões de gases de efeito estufa, programas de diversidade no quadro de colaboradores e criação de um comitê de auditoria independente. Esses três temas correspondem, respectivamente, aos pilares ESG:',
+            o: ['Social, Governança e Ambiental.', 'Ambiental (Environmental), Social e Governança (Governance).', 'Governança, Ambiental e Social.', 'Econômico, Sustentável e Global.'],
+            a: 1,
+            e: 'Emissões de carbono = Ambiental (E); diversidade = Social (S); comitê de auditoria independente = Governança (G).'
+          },
+          {
+            id: 'p1_q49', m: 4, t: 'caso',
+            q: 'No uso de modelos de Inteligência Artificial (IA) para análise de crédito e recomendação de investimentos, as instituições financeiras devem observar boas práticas de governança e a Lei Geral de Proteção de Dados (LGPD), o que inclui:',
+            o: ['Utilizar dados sensíveis dos clientes sem consentimento ou base legal para maximizar a precisão dos algoritmos.', 'Monitorar e mitigar vieses algorítmicos discriminatórios, garantir transparência e manter supervisão humana sobre decisões críticas.', 'Delegar integralmente a responsabilidade regulatória aos fornecedores externos de software.', 'Proibir o cliente de solicitar revisão ou explicação sobre critérios automatizados de decisão.'],
+            a: 1,
+            e: 'A governança de IA no setor financeiro exige prevenção a vieses discriminatórios, transparência, supervisão humana e total conformidade com a LGPD.'
+          },
+          {
+            id: 'p1_q50', m: 4, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Ouvi falar sobre DeFi e contratos inteligentes (smart contracts) no mercado financeiro. Como funciona isso na prática?' }
+            ],
+            q: 'Qual a explicação correta e acessível do profissional?',
+            o: [
+              'São contratos impressos em cartório digital que precisam de assinatura de um gerente do Banco Central para cada transação.',
+              'DeFi são serviços financeiros descentralizados que rodam em blockchain por meio de smart contracts — códigos autoexecutáveis que cumprem regras automaticamente sem intermediários tradicionais.',
+              'É um novo tipo de poupança garantida pelo Tesouro Nacional com rendimento prefixado.',
+              'São fundos de investimento tradicionais regulados pela SUSEP com garantia do FGC.'
+            ],
+            a: 1,
+            e: 'DeFi (Finanças Descentralizadas) utiliza redes blockchain e smart contracts (contratos inteligentes programados em código) para operar sem intermediários bancários.'
+          }
+        ]
+      },
+
+      // =========================================================================
+      // PROVA 2 — 50 QUESTÕES INÉDITAS
+      // =========================================================================
+      {
+        id: 'prova2',
+        title: 'Prova 2 — Edição Oficial 2026',
+        subtitle: 'Foco em Política Monetária, Previdência, Finanças Comportamentais e Drex',
+        questions: [
+          // --- PROVA 2: MÓDULO 1 (1 a 10) ---
+          {
+            id: 'p2_q1', m: 1, t: 'caso',
+            q: 'Um servidor público participa de um fundo de pensão patrocinado pela empresa estatal onde trabalha (Entidade Fechada de Previdência Complementar — EFPC). O órgão normativo e a entidade supervisora responsáveis por esse segmento são, respectivamente:',
+            o: ['CNSP e SUSEP.', 'CNPC e PREVIC.', 'CMN e BCB.', 'CMN e CVM.'],
+            a: 1,
+            e: 'Previdência complementar fechada (EFPC / fundos de pensão) é normatizada pelo CNPC e fiscalizada pela PREVIC. Já a previdência aberta (PGBL/VGBL) fica sob CNSP e SUSEP.'
+          },
+          {
+            id: 'p2_q2', m: 1, t: 'caso',
+            q: 'Ao analisar a estrutura do mercado de capitais, um investidor observa que a B3 atua como ambiente de negociação e liquidação de valores mobiliários. A autarquia federal encarregada de fiscalizar as companhias abertas, os fundos de investimento e as operações realizadas na B3 é a:',
+            o: ['SUSEP.', 'CVM (Comissão de Valores Mobiliários).', 'ANBIMA.', 'PREVIC.'],
+            a: 1,
+            e: 'A CVM é a entidade supervisora vinculada ao Ministério da Fazenda responsável por regular e fiscalizar o mercado de valores mobiliários.'
+          },
+          {
+            id: 'p2_q3', m: 1, t: 'caso',
+            q: 'Uma cooperativa de crédito singular oferece conta corrente e Recibo de Depósito Cooperativo (RDC) aos seus cooperados. Caso essa cooperativa sofra liquidação extrajudicial, os depósitos elegíveis dos cooperados contam com a proteção do:',
+            o: ['FGCoop, com os mesmos limites do FGC (até R$ 250 mil por CPF/CNPJ por instituição e teto de R$ 1 milhão a cada 4 anos).', 'Tesouro Nacional, com garantia ilimitada para qualquer valor depositado.', 'Banco Cooperativo, que cobre apenas valores superiores a R$ 250 mil.', 'Conselho Monetário Nacional, sem limite de teto global.'],
+            a: 0,
+            e: 'O FGCoop (Fundo Garantidor do Cooperativismo de Crédito) protege os depositantes das cooperativas com as mesmas regras e limites do FGC (R$ 250 mil / R$ 1 milhão em 4 anos).'
+          },
+          {
+            id: 'p2_q4', m: 1, t: 'caso',
+            q: 'Em cenário de desaceleração econômica e inflação controlada abaixo da meta, o Banco Central adota uma política monetária expansionista por meio do open market. Essa operação consiste em:',
+            o: ['Vender títulos públicos no mercado aberto para enxugar moeda.', 'Comprar títulos públicos no mercado aberto, injetando liquidez no sistema bancário e pressionando os juros para baixo.', 'Elevar a taxa de redesconto para desestimular empréstimos bancários.', 'Aumentar a carga tributária sobre operações financeiras.'],
+            a: 1,
+            e: 'Na política expansionista via open market, o BCB compra títulos públicos dos bancos e injeta moeda na economia, ampliando a liquidez e estimulando o crédito.'
+          },
+          {
+            id: 'p2_q5', m: 1, t: 'caso',
+            q: 'Um investimento em capitalização simples de R$ 10.000,00 à taxa de 1% ao mês durante 12 meses gera um montante final inferior ao mesmo investimento em capitalização composta porque, nos juros compostos:',
+            o: ['A taxa de juros é reduzida mensalmente pela inflação.', 'Os juros de cada período são incorporados ao capital para o cálculo dos juros dos períodos seguintes (juros sobre juros).', 'O imposto de renda só incide no regime de juros simples.', 'A capitalização ocorre apenas uma vez ao final do contrato.'],
+            a: 1,
+            e: 'Nos juros compostos, os juros gerados em cada período somam-se ao capital inicial para formar a base de cálculo do período seguinte (crescimento exponencial).'
+          },
+          {
+            id: 'p2_q6', m: 1, t: 'caso',
+            q: 'Sobre as regras de atualização periódica da nova certificação CPA da ANBIMA (vigentes a partir de 2026), o profissional aprovado deve:',
+            o: ['Refazer integralmente a prova presencial de 50 questões a cada 2 anos.', 'Manter sua certificação ativa por meio de atualização anual via microcertificações na plataforma ANBIMA Edu.', 'Pagar apenas uma taxa de renovação quinquenal sem necessidade de atualização técnica.', 'Migrar obrigatoriamente para a certificação C-Pro I em até 12 meses.'],
+            a: 1,
+            e: 'Nas regras 2026 da ANBIMA, a manutenção da CPA exige atualização anual contínua por meio de microcertificações na plataforma ANBIMA Edu.'
+          },
+          {
+            id: 'p2_q7', m: 1, t: 'caso',
+            q: 'Quando o governo federal registra superávit primário consistente e reduz a trajetória da relação Dívida Bruta/PIB, o efeito esperado sobre a curva de juros e o mercado financeiro é:',
+            o: ['Aumento do prêmio de risco país e alta dos juros longos.', 'Redução da percepção de risco fiscal, favorecendo a queda das taxas de juros de longo prazo e a atração de investimentos.', 'Desvalorização imediata do real pela fuga de capitais externos.', 'Elevação compulsória da Meta da Taxa Selic pelo Copom.'],
+            a: 1,
+            e: 'Responsabilidade fiscal reduz o prêmio de risco exigido pelos investidores para financiar a dívida pública, aliviando os juros futuros de longo prazo.'
+          },
+          {
+            id: 'p2_q8', m: 1, t: 'caso',
+            q: 'Um analista avalia um projeto de expansão industrial que exige investimento inicial de R$ 500.000,00 e apresenta Valor Presente Líquido (VPL) igual a zero quando descontado à Taxa Mínima de Atratividade (TMA) de 12% ao ano. Isso significa que a Taxa Interna de Retorno (TIR) desse projeto é:',
+            o: ['Maior que 12% ao ano.', 'Exatamente igual a 12% ao ano.', 'Menor que 12% ao ano.', 'Igual a zero.'],
+            a: 1,
+            e: 'Por definição matemática, a TIR é a taxa de desconto que iguala o VPL a zero. Se o VPL é zero a 12% a.a., a TIR é exatamente 12% a.a.'
+          },
+          {
+            id: 'p2_q9', m: 1, t: 'caso',
+            q: 'Qual das instituições abaixo atua tipicamente como Banco de Investimento no Sistema Financeiro Nacional?',
+            o: ['Instituição especializada em operações de participação societária temporária, financiamento de capital fixo e estruturação de emissões de valores mobiliários (IPO e debêntures), sem captar depósitos à vista.', 'Cooperativa de crédito rural voltada exclusivamente ao crédito consignado de servidores públicos.', 'Entidade seguradora autorizada pela SUSEP a comercializar planos VGBL.', 'Autarquia responsável pela emissão de papel-moeda no Brasil.'],
+            a: 0,
+            e: 'Bancos de Investimento não possuem conta corrente (depósitos à vista); captam via CDB/RDB e atuam em estruturação de mercado de capitais (IPO, M&A, debêntures) e crédito de médio/longo prazo.'
+          },
+          {
+            id: 'p2_q10', m: 1, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Tenho R$ 250 mil no Banco Alfa e R$ 250 mil no Banco Beta, que pertencem ao mesmo conglomerado financeiro. Se o conglomerado inteiro sofrer liquidação, recebo R$ 500 mil do FGC?' }
+            ],
+            q: 'Qual a resposta tecnicamente correta do profissional?',
+            o: [
+              'Sim, porque cada CNPJ separado dentro do conglomerado gera um limite independente de R$ 250 mil.',
+              'Não. O limite de R$ 250 mil do FGC é calculado por CPF/CNPJ e por instituição financeira ou conglomerado financeiro, portanto o ressarcimento total será de R$ 250 mil.',
+              'Sim, desde que os dois investimentos sejam em LCI e LCA.',
+              'Não, porque o teto máximo do FGC por CPF é de R$ 100 mil por conglomerado.'
+            ],
+            a: 1,
+            e: 'O limite de R$ 250 mil do FGC é unificado por conglomerado financeiro. Ter aplicações em dois bancos do mesmo grupo não dobra a cobertura.'
+          },
+
+          // --- PROVA 2: MÓDULO 2 (11 a 30) ---
+          {
+            id: 'p2_q11', m: 2, t: 'caso',
+            q: 'Entre os títulos públicos federais negociados no Tesouro Direto, aquele que protege o poder de compra do investidor contra a inflação e acumula todos os rendimentos para pagamento único apenas no vencimento (sem pagamentos semestrais intermediários) é o:',
+            o: ['Tesouro IPCA+ (NTN-B Principal).', 'Tesouro IPCA+ com Juros Semestrais (NTN-B).', 'Tesouro Selic (LFT).', 'Tesouro Prefixado (LTN).'],
+            a: 0,
+            e: 'O Tesouro IPCA+ (NTN-B Principal) não paga cupons semestrais, acumulando toda a rentabilidade (IPCA + taxa prefixada) para o vencimento.'
+          },
+          {
+            id: 'p2_q12', m: 2, t: 'caso',
+            q: 'Um investidor pessoa física aplicou em uma Letra de Crédito do Agronegócio (LCA) e resgatou o título após o cumprimento do prazo mínimo de carência, obtendo ganho de R$ 6.500,00. O valor de Imposto de Renda devido sobre esse rendimento é:',
+            o: ['R$ 975,00 (15%).', 'R$ 0,00 (isento de IR para pessoa física).', 'R$ 1.137,50 (17,5%).', 'R$ 1.462,50 (22,5%).'],
+            a: 1,
+            e: 'Rendimentos de LCI e LCA são isentos de Imposto de Renda para investidores pessoas físicas.'
+          },
+          {
+            id: 'p2_q13', m: 2, t: 'caso',
+            q: 'Ao analisar a emissão de uma debênture comum por uma empresa não financeira, o investidor deve estar ciente de que, em caso de falência da emissora:',
+            o: ['O FGC garante o pagamento do principal até R$ 250 mil.', 'Não há garantia do FGC; a ordem de preferência no recebimento dependerá da espécie da debênture (com garantia real, flutuante, quirografária ou subordinada).', 'O Tesouro Nacional assume integralmente a dívida corporativa.', 'A B3 reembolsa os debenturistas utilizando o fundo garantidor da bolsa.'],
+            a: 1,
+            e: 'Debêntures são títulos privados sem cobertura do FGC. Em caso de falência, o recebimento segue a hierarquia da garantia definida na escritura de emissão.'
+          },
+          {
+            id: 'p2_q14', m: 2, t: 'caso',
+            q: 'Qual das alternativas apresenta uma característica típica das Ações Preferenciais (PN) em comparação às Ações Ordinárias (ON)?',
+            o: ['Direito irrestrito de voto nas assembleias gerais ordinárias e extraordinárias.', 'Prioridade na distribuição de dividendos (fixos ou mínimos) e/ou no reembolso de capital, geralmente sem direito a voto.', 'Obrigatoriedade de tag along de 100% em todas as empresas listadas na B3.', 'Garantia de rentabilidade mínima atrelada ao CDI.'],
+            a: 1,
+            e: 'Ações Preferenciais (PN) conferem preferência no recebimento de dividendos e no reembolso de capital em liquidação, em troca da ausência (em regra) do direito de voto.'
+          },
+          {
+            id: 'p2_q15', m: 2, t: 'caso',
+            q: 'Um investidor que realiza operações de compra e venda de ações no mercado à vista em dias diferentes (swing trade) e apura prejuízo líquido de R$ 3.000,00 em determinado mês:',
+            o: ['Perde definitivamente o direito de utilizar esse prejuízo nos meses seguintes.', 'Pode compensar esse prejuízo com lucros futuros auferidos em operações comuns (swing trade) de ações nos meses subsequentes, sem prazo de validade.', 'Pode abater o prejuízo diretamente do Imposto de Renda retido sobre seu CDB.', 'Pode compensar o prejuízo de swing trade com lucros obtidos em operações de day trade.'],
+            a: 1,
+            e: 'Prejuízos em renda variável podem ser compensados com lucros futuros da mesma modalidade (swing trade com swing trade; day trade com day trade), sem prazo de prescrição.'
+          },
+          {
+            id: 'p2_q16', m: 2, t: 'caso',
+            q: 'De acordo com a Resolução CVM nº 175, dentro de uma mesma classe de cotas de um fundo de investimento, podem ser criadas subclasses com o objetivo de diferenciar:',
+            o: ['Políticas de investimento completamente distintas e patrimônios segregados entre si.', 'Público-alvo, prazos e condições de aplicação/resgate, bem como taxas de administração e distribuição.', 'A instituição administradora fiduciária responsável pelo fundo.', 'O regime tributário entre fundo de ações e fundo imobiliário.'],
+            a: 1,
+            e: 'Na CVM 175, as classes separam políticas de investimento e patrimônios; já as subclasses dentro de uma classe diferenciam público-alvo, taxas e prazos operacionais.'
+          },
+          {
+            id: 'p2_q17', m: 2, t: 'caso',
+            q: 'Um fundo de investimento possui carteira composta por títulos públicos federais de curtíssimo prazo, com prazo médio de carteira igual a 180 dias (inferior a 365 dias). Tributariamente, esse fundo é classificado como de Curto Prazo e seu come-cotas semestral incide à alíquota de:',
+            o: ['15%.', '20%.', '22,5%.', '17,5%.'],
+            a: 1,
+            e: 'Fundos com carteira de prazo médio igual ou inferior a 365 dias são tributados como Curto Prazo, sofrendo come-cotas semestral de 20%.'
+          },
+          {
+            id: 'p2_q18', m: 2, t: 'caso',
+            q: 'No segmento de Fundos de Investimento em Direitos Creditórios (FIDCs), regulamentado pela Resolução CVM nº 175, os ativos que lastreiam a carteira são compostos preponderantemente por:',
+            o: ['Ações de companhias abertas negociadas no Novo Mercado.', 'Direitos creditórios originados de operações comerciais, financeiras, industriais ou de prestação de serviços (recebíveis).', 'Imóveis urbanos comerciais prontos para locação.', 'Contratos futuros de commodities agrícolas negociados em Chicago.'],
+            a: 1,
+            e: 'FIDCs destinam mais de 50% de seu patrimônio líquido à aquisição de direitos creditórios (duplicatas, cheques, parcelas de cartão, contratos de crédito).'
+          },
+          {
+            id: 'p2_q19', m: 2, t: 'caso',
+            q: 'Um executivo possui renda bruta tributável anual de R$ 200.000,00, contribui regularmente para o INSS e faz a declaração completa do Imposto de Renda. O valor máximo anual que ele pode aportar em um plano PGBL para aproveitar integralmente o benefício de dedução fiscal na base de cálculo do IR é de:',
+            o: ['R$ 12.000,00.', 'R$ 24.000,00 (correspondente a 12% da renda bruta tributável anual).', 'R$ 30.000,00 (15% da renda bruta).', 'R$ 40.000,00 (20% da renda bruta).'],
+            a: 1,
+            e: 'O limite máximo de dedução de contribuições ao PGBL na declaração completa é de 12% da renda bruta anual tributável: 12% × R$ 200.000 = R$ 24.000,00.'
+          },
+          {
+            id: 'p2_q20', m: 2, t: 'caso',
+            q: 'Um participante aportou R$ 60.000,00 em um plano PGBL com regime regressivo. Após 7 anos completos de acumulação, o saldo total atingiu R$ 100.000,00 e ele solicitou o resgate integral. A alíquota de Imposto de Renda definitiva na fonte e a base de cálculo serão, respectivamente:',
+            o: ['20% sobre o saldo total de R$ 100.000,00 (IR de R$ 20.000,00).', '20% apenas sobre os rendimentos de R$ 40.000,00 (IR de R$ 8.000,00).', '15% sobre o saldo total de R$ 100.000,00 (IR de R$ 15.000,00).', '10% sobre os rendimentos de R$ 40.000,00 (IR de R$ 4.000,00).'],
+            a: 0,
+            e: 'No PGBL o IR incide sobre o valor total (R$ 100 mil). Na tabela regressiva, entre 6 e 8 anos a alíquota é de 20%, gerando IR de R$ 20.000,00.'
+          },
+          {
+            id: 'p2_q21', m: 2, t: 'caso',
+            q: 'Na previdência complementar aberta, a portabilidade de recursos acumulados de um plano PGBL para outro plano PGBL administrado por instituição distinta:',
+            o: ['Caracteriza resgate tributável, gerando cobrança imediata de Imposto de Renda na fonte.', 'Não sofre incidência de Imposto de Renda e preserva a contagem do prazo de acumulação dos aportes na tabela regressiva.', 'Permite migrar diretamente de um PGBL para um VGBL sem tributação.', 'Reinicia a contagem de prazo da tabela regressiva para 35% a partir da data da transferência.'],
+            a: 1,
+            e: 'A portabilidade entre planos de mesma natureza (PGBL para PGBL ou VGBL para VGBL) é isenta de IR e mantém intacta a contagem de prazos da tabela regressiva.'
+          },
+          {
+            id: 'p2_q22', m: 2, t: 'caso',
+            q: 'Um cliente aplicou R$ 40.000,00 em um CDB com rentabilidade de 100% do CDI e resgatou exatamente 400 dias corridos após a aplicação. A alíquota de Imposto de Renda incidente sobre os rendimentos desse resgate será de:',
+            o: ['22,5%.', '20,0%.', '17,5%.', '15,0%.'],
+            a: 2,
+            e: 'Na tabela regressiva de renda fixa: até 180 dias (22,5%), 181 a 360 dias (20%), 361 a 720 dias (17,5%), acima de 720 dias (15%). Para 400 dias, aplica-se 17,5%.'
+          },
+          {
+            id: 'p2_q23', m: 2, t: 'caso',
+            q: 'Um Fundo de Índice (ETF) de Renda Variável negociado na B3 tem como principal objetivo:',
+            o: ['Superar expressivamente o Ibovespa por meio de gestão ativa altamente alavancada.', 'Replicar o desempenho de um índice de referência (como o Ibovespa ou S&P 500) por meio de gestão passiva, com cotas negociadas em bolsa como ações.', 'Garantir rentabilidade mínima prefixada com cobertura do FGC.', 'Distribuir dividendos mensais isentos de IR para pessoas físicas.'],
+            a: 1,
+            e: 'ETFs (Exchange Traded Funds) são fundos de gestão passiva que espelham carteiras teóricas de índices de referência e possuem cotas negociadas em bolsa.'
+          },
+          {
+            id: 'p2_q24', m: 2, t: 'caso',
+            q: 'Ao analisar a lâmina de informações essenciais de um fundo de investimento, o investidor encontra a taxa de performance. De acordo com a regulamentação da CVM, a cobrança de taxa de performance exige:',
+            o: ['Periodicidade mínima semestral, vinculação a um índice de referência (benchmark) compatível e respeito ao conceito de linha d’água (só cobra quando a cota supera o patamar máximo anterior ajustado pelo benchmark).', 'Cobrança mensal independentemente de o fundo ter superado ou não seu benchmark.', 'Aplicação exclusiva em fundos referenciados DI de gestão passiva.', 'Autorização prévia do Banco Central a cada semestre.'],
+            a: 0,
+            e: 'A taxa de performance premia a gestão ativa que supera o benchmark, exigindo cobrança no mínimo semestral, índice compatível e respeito à linha d’água.'
+          },
+          {
+            id: 'p2_q25', m: 2, t: 'caso',
+            q: 'Um investidor aplica em um fundo que mantém 100% de seu patrimônio em títulos públicos federais pós-fixados (Tesouro Selic) e operações compromissadas lastreadas nesses títulos, com baixíssimo risco de crédito e de mercado. Trata-se de um Fundo de Renda Fixa:',
+            o: ['Dívida Externa.', 'Simples (que dispensa até mesmo a assinatura de termo de adesão e a verificação de API caso o cliente não possua outros investimentos).', 'Crédito Privado Alavancado.', 'Multimercado Long & Short.'],
+            a: 1,
+            e: 'O Fundo Renda Fixa Simples aplica no mínimo 95% em títulos públicos federais ou papéis de baixo risco de crédito e dispensa verificação de API para novos investidores.'
+          },
+          {
+            id: 'p2_q26', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Tenho R$ 100 mil para investir por 3 anos e estou em dúvida entre um CDB que paga 100% do CDI e uma LCA que paga 90% do CDI. Qual vai me entregar mais dinheiro líquido no final?' }
+            ],
+            q: 'Qual é a análise técnica correta do profissional certificado CPA?',
+            o: [
+              'O CDB sempre rende mais líquido porque 100% do CDI é maior que 90% do CDI.',
+              'A LCA entregará maior retorno líquido. Após 3 anos, o CDB pagará 15% de IR, resultando em rendimento líquido equivalente a 85% do CDI, enquanto a LCA é isenta de IR e entrega os 90% do CDI integrais.',
+              'Ambos entregarão exatamente o mesmo valor líquido, pois a LCA também paga 15% de IR após 720 dias.',
+              'O CDB rende mais líquido porque conta com isenção de IR para prazos acima de 2 anos.'
+            ],
+            a: 1,
+            e: 'Após 720 dias, o CDB paga 15% de IR (100% × 0,85 = 85% do CDI líquido). Como a LCA é isenta de IR na PF, 90% do CDI líquido supera o CDB.'
+          },
+          {
+            id: 'p2_q27', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Comprei um Tesouro IPCA+ 2045 pensando na minha aposentadoria, mas hoje abri o aplicativo e vi que meu saldo caiu 8% neste mês! O governo deu calote ou mudou a taxa que eu contratei?' }
+            ],
+            q: 'Como o profissional deve esclarecer o cliente?',
+            o: [
+              'Não houve calote nem mudança na taxa contratada. Esse efeito é a marcação a mercado: quando os juros reais do mercado sobem, o preço atual do título cai, mas se você mantiver até 2045 receberá exatamente a taxa combinada na compra.',
+              'O Tesouro Nacional reduziu a taxa prefixada do título por causa da queda da inflação.',
+              'Houve desconto semestral do come-cotas sobre o seu título público.',
+              'Recomendo vender imediatamente para acionar a garantia do FGC antes que caia mais.'
+            ],
+            a: 0,
+            e: 'A marcação a mercado atualiza diariamente o preço do título pelo juros vigente. Se levado até o vencimento (2045), o investidor recebe integralmente a taxa pactuada.'
+          },
+          {
+            id: 'p2_q28', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Já contribuo com o teto de 12% da minha renda bruta anual em um plano PGBL, mas ainda sobra dinheiro todo mês para investir para a minha aposentadoria. Devo colocar esse excedente no mesmo PGBL?' }
+            ],
+            q: 'Qual a recomendação fiscal mais eficiente?',
+            o: [
+              'Sim, porque todo aporte acima de 12% no PGBL também fica isento de IR no resgate.',
+              'Não. Para valores que excedem os 12% dedutíveis, o mais indicado é direcionar os aportes para um VGBL, onde o Imposto de Renda no resgate incidirá apenas sobre os rendimentos, e não sobre o capital acumulado.',
+              'Sim, desde que você mude o PGBL para a tabela progressiva.',
+              'Não, você deve deixar o excedente parado na conta corrente para evitar tributação.'
+            ],
+            a: 1,
+            e: 'Aportes acima de 12% no PGBL não geram dedução fiscal na entrada e ainda são tributados sobre o valor total na saída; por isso, o excedente deve ir para um VGBL.'
+          },
+          {
+            id: 'p2_q29', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Quero investir em um Fundo de Investimento em Ações hoje e resgatar daqui a 45 dias. Vou pagar IOF sobre o lucro das cotas?' }
+            ],
+            q: 'Qual é a resposta correta?',
+            o: [
+              'Não, porque após 30 dias a alíquota de IOF é zero, além de Fundos de Ações terem alíquota zero de IOF desde o primeiro dia.',
+              'Sim, você pagará 22,5% de IOF e 22,5% de IR.',
+              'Não, e você também estará isento de Imposto de Renda se o resgate for inferior a R$ 20.000,00.',
+              'Sim, incide IOF fixo de 1,5% sobre qualquer resgate de fundo de ações antes de 180 dias.'
+            ],
+            a: 0,
+            e: 'Fundos de Ações possuem alíquota zero de IOF desde o 1º dia (e após 30 dias nenhum fundo paga IOF). O IR será de 15% sobre o rendimento no resgate.'
+          },
+          {
+            id: 'p2_q30', m: 2, t: 'caso',
+            q: 'A figura responsável por representar legalmente o fundo de investimento, zelar pelo cumprimento do regulamento, contratar prestadores de serviços e divulgar informações periódicas aos cotistas e à CVM é o:',
+            o: ['Administrador Fiduciário.', 'Custodiante.', 'Auditor Independente.', 'Distribuidor por conta e ordem.'],
+            a: 0,
+            e: 'O Administrador Fiduciário é o responsável legal e regulatório pelo funcionamento do fundo perante os cotistas e a CVM.'
+          },
+
+          // --- PROVA 2: MÓDULO 3 (31 a 45) ---
+          {
+            id: 'p2_q31', m: 3, t: 'caso',
+            q: 'Um cliente recusa-se a responder o questionário de Análise de Perfil do Investidor (API) ou encontra-se com o perfil vencido há mais de 24 meses. Nessa situação, o profissional certificado CPA:',
+            o: ['Pode recomendar livremente fundos multimercado e ações com base na idade do cliente.', 'Está impedido de recomendar produtos de investimento (exceto Fundos Renda Fixa Simples, nas hipóteses admitidas pela norma) até que o perfil seja devidamente preenchido ou atualizado.', 'Deve atribuir automaticamente o perfil moderado no sistema para prosseguir com a venda.', 'Pode recomendar apenas debêntures incentivadas e COEs.'],
+            a: 1,
+            e: 'Pela CVM 30, sem API válido ou atualizado (prazo máximo de 24 meses), é proibido recomendar produtos de investimento (salvo a exceção do Fundo Renda Fixa Simples).'
+          },
+          {
+            id: 'p2_q32', m: 3, t: 'caso',
+            q: 'Ao realizar o diagnóstico financeiro de uma família com despesas mensais essenciais de R$ 6.000,00, o planejador recomenda a formação de uma reserva de emergência compatível com a estabilidade profissional do casal (6 meses de despesas) em ativo de liquidez diária e baixo risco. O montante alvo dessa reserva deve ser de:',
+            o: ['R$ 12.000,00.', 'R$ 36.000,00.', 'R$ 60.000,00.', 'R$ 6.000,00.'],
+            a: 1,
+            e: '6 meses × R$ 6.000,00 de despesas mensais essenciais = R$ 36.000,00.'
+          },
+          {
+            id: 'p2_q33', m: 3, t: 'caso',
+            q: 'Um investidor separa mentalmente seu dinheiro em "caixinhas" isoladas: aceita pagar juros de 12% ao mês no cheque especial para não mexer em uma aplicação de poupança que rende 0,5% ao mês, argumentando que aquela poupança é "sagrada para a viagem de férias". Esse comportamento ilustra o viés da:',
+            o: ['Contabilidade mental (mental accounting).', 'Disponibilidade.', 'Representatividade.', 'Ilusão de controle.'],
+            a: 0,
+            e: 'A contabilidade mental faz o indivíduo compartimentar recursos por rótulos subjetivos, tomando decisões financeiramente irracionais no conjunto do patrimônio.'
+          },
+          {
+            id: 'p2_q34', m: 3, t: 'caso',
+            q: 'Após assistir a uma reportagem sensacionalista sobre a queda de uma única empresa aérea na semana anterior, um cliente decide vender todas as suas ações de empresas de transporte, superestimando a probabilidade de falência generalizada do setor apenas pela facilidade com que a notícia recente vem à sua mente. Trata-se do viés da:',
+            o: ['Disponibilidade.', 'Ancoragem.', 'Aversão à perda.', 'Excesso de confiança.'],
+            a: 0,
+            e: 'No viés da disponibilidade, o investidor avalia a probabilidade de um evento com base na facilidade com que exemplos recentes ou vívidos vêm à memória.'
+          },
+          {
+            id: 'p2_q35', m: 3, t: 'caso',
+            q: 'Na prevenção à lavagem de dinheiro (PLD/FTP), a abordagem baseada no risco (ABR) exige que a instituição financeira:',
+            o: ['Aplique exatamente o mesmo nível simplificado de diligência para todos os clientes, independentemente do cargo ou patrimônio.', 'Identifique, avalie e compreenda seus riscos de lavagem de dinheiro, aplicando controles reforçados para clientes de maior risco, como Pessoas Expostas Politicamente (PEPs).', 'Dispense a identificação do beneficiário final em operações realizadas por pessoas jurídicas.', 'Arquive os registros cadastrais e transacionais dos clientes por apenas 6 meses.'],
+            a: 1,
+            e: 'A Abordagem Baseada no Risco determina diligência proporcional ao risco do cliente/operação, exigindo monitoramento reforçado para PEPs.'
+          },
+          {
+            id: 'p2_q36', m: 3, t: 'caso',
+            q: 'De acordo com a regulamentação de PLD/FTP, o prazo mínimo pelo qual as instituições financeiras devem conservar os cadastros e registros de operações dos clientes após o encerramento da conta ou conclusão da operação é de:',
+            o: ['1 ano.', '2 anos.', '5 anos (podendo ser estendido por determinação das autoridades).', '10 anos apenas para operações acima de R$ 1 milhão.'],
+            a: 2,
+            e: 'A Lei nº 9.613/98 e as normas do BCB/CVM exigem a guarda dos registros cadastrais e transacionais por no mínimo 5 anos.'
+          },
+          {
+            id: 'p2_q37', m: 3, t: 'caso',
+            q: 'Quando recursos de origem ilícita já passaram pelas etapas de colocação e ocultação e são finalmente utilizados para adquirir imóveis comerciais e participações em empresas legítimas com aparência de licitude, ocorre a fase de:',
+            o: ['Colocação.', 'Estratificação.', 'Integração.', 'Fracionamento.'],
+            a: 2,
+            e: 'A terceira e última fase da lavagem de dinheiro é a Integração, quando o dinheiro já lavado retorna formalmente à economia legítima.'
+          },
+          {
+            id: 'p2_q38', m: 3, t: 'caso',
+            q: 'Segundo a Resolução CMN nº 4.949, no atendimento a clientes idosos ou em situação de vulnerabilidade financeira, a instituição deve:',
+            o: ['Priorizar a oferta de produtos complexos e de longo prazo para aumentar a margem da agência.', 'Assegurar tratamento justo, linguagem clara e acessível, verificando a efetiva compreensão sobre riscos, prazos e adequação do produto às suas necessidades.', 'Dispensar a entrega de contratos e lâminas informativas para agilizar a assinatura.', 'Limitar o atendimento exclusivamente aos canais digitais sem suporte humano.'],
+            a: 1,
+            e: 'A CMN 4.949 exige tratamento justo, transparência e adequação especial no atendimento a consumidores idosos ou vulneráveis.'
+          },
+          {
+            id: 'p2_q39', m: 3, t: 'caso',
+            q: 'Um cliente possui R$ 40.000,00 em ativos de curto prazo e R$ 25.000,00 em dívidas de curto prazo. Seu índice de liquidez corrente é de:',
+            o: ['0,625.', '1,60.', '1,25.', '0,80.'],
+            a: 1,
+            e: 'Liquidez Corrente = Ativos de Curto Prazo ÷ Passivos de Curto Prazo = 40.000 ÷ 25.000 = 1,60 (indica folga de liquidez no curto prazo).'
+          },
+          {
+            id: 'p2_q40', m: 3, t: 'caso',
+            q: 'Ao apresentar um fundo de investimento a um cliente, o profissional cita a rentabilidade acumulada nos últimos 12 meses. Conforme as regras da ANBIMA, toda divulgação de rentabilidade histórica deve ser acompanhada obrigatoriamente do aviso de que:',
+            o: ['A rentabilidade passada não representa garantia de rentabilidade futura e a rentabilidade divulgada não é líquida de impostos.', 'O fundo possui garantia integral do FGC até R$ 250 mil.', 'O gestor assegura no mínimo a repetição de 80% do retorno passado.', 'O investimento é isento de taxa de administração no primeiro ano.'],
+            a: 0,
+            e: 'Os avisos obrigatórios da ANBIMA esclarecem que rentabilidade passada não garante retorno futuro e que os números divulgados não descontam impostos.'
+          },
+          {
+            id: 'p2_q41', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Quero investir em um Fundo de Investimento em Direitos Creditórios (FIDC) voltado apenas a Investidores Qualificados, pois meu amigo disse que rende muito bem. Tenho R$ 150.000,00 investidos no total. Você pode liberar a aplicação para mim?' }
+            ],
+            q: 'Qual é a conduta correta do profissional certificado CPA?',
+            o: [
+              'Sim, basta você assinar um termo de ciência de desenquadramento de perfil que liberamos qualquer fundo.',
+              'Não é possível. Além da análise de perfil, fundos restritos a Investidores Qualificados exigem patrimônio financeiro investido superior a R$ 1.000.000,00 atestado por escrito, requisito que não está atendido.',
+              'Sim, porque todo cliente de perfil moderado é considerado Investidor Qualificado pela CVM.',
+              'Posso liberar se você aplicar os R$ 150.000,00 em uma única parcela.'
+            ],
+            a: 1,
+            e: 'A restrição de público-alvo (Investidor Qualificado > R$ 1 milhão) é requisito regulatório objetivo da CVM que não pode ser contornado com termo de desenquadramento de perfil.'
+          },
+          {
+            id: 'p2_q42', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Meu irmão é prefeito de um município vizinho e pediu para eu abrir uma conta aqui e movimentar alguns recursos da campanha e de fornecedores dele no meu CPF, pois sou autônomo e fica mais fácil. Posso fazer isso?' }
+            ],
+            q: 'Qual a resposta adequada e quais providências cabem ao profissional?',
+            o: [
+              'Sim, desde que você declare o imposto de renda normalmente no ano que vem.',
+              'Não. Movimentar recursos de terceiros ou de Pessoa Exposta Politicamente (PEP) em conta própria sem origem econômica comprovada viola as normas cadastrais e de prevenção à lavagem de dinheiro.',
+              'Sim, desde que os depósitos sejam feitos em espécie abaixo de R$ 10.000,00 por dia.',
+              'Pode abrir a conta e começar a movimentar; só precisamos atualizar o cadastro daqui a 24 meses.'
+            ],
+            a: 1,
+            e: 'Prefeitos e seus familiares próximos são PEPs; movimentar recursos de terceiros em conta pessoal (interposta pessoa / "laranja") viola regras cadastrais e de PLD/FTP.'
+          },
+          {
+            id: 'p2_q43', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Estou montando minha reserva de emergência de R$ 30.000,00 e pensei em colocar tudo em uma Debênture Incentivada com vencimento em 2032 que paga IPCA + 7%, porque é isenta de IR. Faz sentido?' }
+            ],
+            q: 'Qual a orientação técnica mais adequada?',
+            o: [
+              'Faz todo sentido, pois isenção de IR é o critério mais importante para reserva de emergência.',
+              'Não é adequado. A reserva de emergência exige liquidez imediata e baixíssima volatilidade; uma debênture de longo prazo tem risco de crédito privado, baixa liquidez no secundário e sofre marcação a mercado se você precisar resgatar antes.',
+              'Sim, porque as debêntures incentivadas são garantidas pelo FGC e resgatáveis no mesmo dia pelo Tesouro Nacional.',
+              'Coloque metade na debênture 2032 e metade em ações de pequenas empresas.'
+            ],
+            a: 1,
+            e: 'Reserva de emergência prioriza liquidez imediata e baixo risco (Tesouro Selic / CDB DI diário), jamais títulos privados longos sujeitos a marcação a mercado.'
+          },
+          {
+            id: 'p2_q44', m: 3, t: 'caso',
+            q: 'Um cliente de perfil conservador procura a agência porque deseja investir R$ 80.000,00 para comprar um imóvel daqui a 8 meses. Considerando prazo, liquidez e perfil, a recomendação adequada é:',
+            o: ['Fundo de Investimento em Ações Small Caps.', 'Tesouro Selic ou CDB pós-fixado de liquidez diária emitido por instituição sólida.', 'Tesouro IPCA+ com vencimento em 2045.', 'Fundo Cambial Dólar alavancado.'],
+            a: 1,
+            e: 'Para horizonte curto (8 meses) e perfil conservador, recomendam-se ativos pós-fixados de alta liquidez e baixíssima volatilidade.'
+          },
+          {
+            id: 'p2_q45', m: 3, t: 'caso',
+            q: 'Na relação entre instituições financeiras e clientes, o princípio da transparência exige que os documentos informativos (como a Lâmina de Informações Essenciais dos fundos) apresentem:',
+            o: ['Apenas os cenários otimistas de rentabilidade para incentivar a aplicação.', 'Objetivo, política de investimento, fatores de risco, taxas cobradas, regras de cotização/resgate e histórico de desempenho de forma padronizada e comparável.', 'Termos jurídicos complexos sem resumo executivo para evitar questionamentos.', 'Garantia formal de retorno mínimo mensal.'],
+            a: 1,
+            e: 'A Lâmina padroniza informações essenciais (taxas, prazos, riscos e objetivos) para permitir comparação transparente pelo investidor de varejo.'
+          },
+
+          // --- PROVA 2: MÓDULO 4 (46 a 50) ---
+          {
+            id: 'p2_q46', m: 4, t: 'caso',
+            q: 'No contexto do Open Insurance (Sistema de Seguros Aberto), supervisionado pela SUSEP em integração com o Open Finance, o principal benefício para o consumidor é:',
+            o: ['A contratação obrigatória de seguros de vida junto com qualquer financiamento imobiliário.', 'A possibilidade de compartilhar seus dados de seguros, previdência aberta e capitalização mediante consentimento, obtendo ofertas personalizadas e portabilidade simplificada.', 'A cobertura automática do FGC para todas as apólices de seguro automóvel.', 'O compartilhamento irrestrito de dados médicos sigilosos sem autorização do titular.'],
+            a: 1,
+            e: 'O Open Insurance permite ao segurado compartilhar dados de seguros, previdência aberta e capitalização mediante consentimento para obter melhores condições.'
+          },
+          {
+            id: 'p2_q47', m: 4, t: 'caso',
+            q: 'A tecnologia subjacente à maioria dos criptoativos e sistemas de tokenização, que funciona como um banco de dados distribuído, descentralizado e resistente a alterações retroativas por meio de criptografia, denomina-se:',
+            o: ['Blockchain (Registro Distribuído / DLT).', 'Sistema de Pagamentos Brasileiro (SPB).', 'Câmara Interbancária de Pagamentos (CIP).', 'Sistema Especial de Liquidação e de Custódia (Selic).'],
+            a: 0,
+            e: 'Blockchain é uma tecnologia de registro distribuído (DLT) que encadeia blocos criptografados de transações de forma descentralizada e imutável.'
+          },
+          {
+            id: 'p2_q48', m: 4, t: 'caso',
+            q: 'A prática enganosa de marketing em que uma empresa ou fundo de investimento divulga alegações falsas, exageradas ou sem comprovação metodológica sobre seus impactos ambientais ou sociais é conhecida no mercado como:',
+            o: ['Front running.', 'Greenwashing.', 'Insider trading.', 'Smurfing.'],
+            a: 1,
+            e: 'Greenwashing ("lavagem verde") ocorre quando há propaganda enganosa ou infundada de práticas sustentáveis/ESG.'
+          },
+          {
+            id: 'p2_q49', m: 4, t: 'caso',
+            q: 'No projeto do Drex (plataforma de moeda digital e tokenização do Banco Central do Brasil), a liquidação de transações com ativos tokenizados (como títulos públicos digitais) utiliza contratos inteligentes para garantir a entrega contra pagamento (Delivery versus Payment — DvP), o que significa que:',
+            o: ['O ativo financeiro só é transferido ao comprador se o pagamento ocorrer simultaneamente, eliminando o risco de liquidação entre as partes.', 'O comprador recebe o ativo hoje e tem até 90 dias para efetuar o pagamento sem garantias.', 'O Drex substitui o real físico e proíbe o uso de cédulas no Brasil.', 'Apenas pessoas físicas sem conta bancária podem utilizar o Drex diretamente no Banco Central.'],
+            a: 0,
+            e: 'O mecanismo DvP (Entrega contra Pagamento) programado via smart contracts garante que o ativo tokenizado e o pagamento em Drex sejam liquidados simultaneamente.'
+          },
+          {
+            id: 'p2_q50', m: 4, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Recebi um link por mensagem oferecendo um fundo de investimento "100% Verde e Sustentável", mas no regulamento não existe nenhuma meta ambiental nem critério de seleção ESG. Como posso saber se o fundo segue as regras oficiais?' }
+            ],
+            q: 'Qual a resposta tecnicamente correta do profissional certificado CPA?',
+            o: [
+              'Qualquer fundo pode usar o nome "Verde" ou "Sustentável" apenas por estratégia comercial.',
+              'Pela Resolução CVM nº 175 e pelas regras ANBIMA, fundos com denominação sustentável precisam evidenciar no regulamento a metodologia, os objetivos socioambientais e a transparência sobre os resultados alcançados.',
+              'Basta que o fundo invista em qualquer empresa listada na B3 para ser considerado sustentável.',
+              'Fundos sustentáveis são fiscalizados exclusivamente pelo Ministério do Meio Ambiente, sem regras da CVM.'
+            ],
+            a: 1,
+            e: 'Para combater o greenwashing, a CVM 175 exige que fundos com termos ESG/Sustentável demonstrem metodologia clara, governança e transparência no regulamento.'
+          }
+        ]
+      },
+
+      // =========================================================================
+      // PROVA 3 — 50 QUESTÕES INÉDITAS
+      // =========================================================================
+      {
+        id: 'prova3',
+        title: 'Prova 3 — Edição Oficial 2026',
+        subtitle: 'Foco em Garantias, Tributação em Fundos/Ações, PLD/FTP e Fintechs',
+        questions: [
+          // --- PROVA 3: MÓDULO 1 (1 a 10) ---
+          {
+            id: 'p3_q1', m: 1, t: 'caso',
+            q: 'Uma seguradora comercializa planos de previdência complementar aberta (VGBL) e títulos de capitalização. O órgão normativo e a autarquia supervisora responsáveis por regular e fiscalizar essas atividades são, respectivamente:',
+            o: ['CNPC e PREVIC.', 'CNSP e SUSEP.', 'CMN e CVM.', 'CMN e BCB.'],
+            a: 1,
+            e: 'Seguros privados, previdência complementar aberta (PGBL/VGBL) e capitalização são normatizados pelo CNSP e supervisionados pela SUSEP.'
+          },
+          {
+            id: 'p3_q2', m: 1, t: 'caso',
+            q: 'Sobre as diferenças entre uma Cooperativa de Crédito e um Banco Comercial tradicional, assinale a alternativa correta:',
+            o: ['A cooperativa de crédito é uma sociedade de pessoas sem fins lucrativos cujos resultados (sobras) pertencem aos próprios cooperados, enquanto o banco comercial é uma sociedade de capital com fins lucrativos.', 'Ambos são sociedades anônimas obrigadas a distribuir dividendos exclusivamente a acionistas controladores externos.', 'A cooperativa de crédito não é fiscalizada pelo Banco Central do Brasil.', 'O banco comercial só pode conceder empréstimos aos seus acionistas minoritários.'],
+            a: 0,
+            e: 'Cooperativas são sociedades de pessoas sem fins lucrativos que rateiam sobras entre os cooperados e são fiscalizadas pelo Banco Central.'
+          },
+          {
+            id: 'p3_q3', m: 1, t: 'caso',
+            q: 'Um investidor utiliza o teto global do Fundo Garantidor de Créditos (FGC) ao longo do tempo devido à liquidação de diferentes instituições financeiras não ligadas entre si. De acordo com o regulamento do FGC, o valor máximo acumulado que um mesmo CPF pode receber a cada período de 4 anos é de:',
+            o: ['R$ 250.000,00.', 'R$ 500.000,00.', 'R$ 1.000.000,00.', 'R$ 2.000.000,00.'],
+            a: 2,
+            e: 'Além do limite de R$ 250 mil por instituição/conglomerado, o FGC possui um teto global de R$ 1.000.000,00 por CPF/CNPJ a cada período de 4 anos.'
+          },
+          {
+            id: 'p3_q4', m: 1, t: 'caso',
+            q: 'O Comitê de Política Monetária (Copom) do Banco Central reúne-se ordinariamente oito vezes ao ano com o objetivo principal de:',
+            o: ['Aprovar o orçamento anual da União e criar novos tributos federais.', 'Definir a Meta da Taxa Selic e avaliar o cenário macroeconômico para o cumprimento da meta de inflação definida pelo CMN.', 'Fixar a taxa de câmbio oficial para importações e exportações.', 'Autorizar a abertura de capital (IPO) das empresas na B3.'],
+            a: 1,
+            e: 'O Copom reúne-se a cada 45 dias (8 vezes ao ano) para definir a Meta da Taxa Selic visando manter a inflação dentro da meta estabelecida pelo CMN.'
+          },
+          {
+            id: 'p3_q5', m: 1, t: 'caso',
+            q: 'Um título de renda fixa apresentou rentabilidade nominal de 8,00% em um ano em que a inflação medida pelo IPCA foi de 8,00%. A taxa real de retorno dessa aplicação foi de:',
+            o: ['0,00% (houve apenas preservação do poder de compra, sem ganho real).', '8,00%.', '16,64%.', '1,00%.'],
+            a: 0,
+            e: 'Pela Equação de Fisher: (1 + 0,08) ÷ (1 + 0,08) - 1 = 0,00%. Quando a rentabilidade nominal empata com a inflação, o ganho real é zero.'
+          },
+          {
+            id: 'p3_q6', m: 1, t: 'caso',
+            q: 'As Instituições de Pagamento (IPs) autorizadas pelo Banco Central atuam na prestação de serviços de compra, venda e movimentação de recursos por meio de contas de pagamento. Diferentemente dos bancos múltiplos, as instituições de pagamento:',
+            o: ['Não podem realizar atividades privativas de instituições financeiras, como a concessão direta de empréstimos e financiamentos com recursos próprios (salvo mediante constituição de SCD/SEP ou instituição financeira específica).', 'São fiscalizadas exclusivamente pela SUSEP.', 'Possuem autorização automática para operar carteira de crédito imobiliário e câmbio turismo sem registro no BCB.', 'Não precisam segregar os recursos mantidos em contas de pagamento de seu patrimônio próprio.'],
+            a: 0,
+            e: 'Instituições de Pagamento gerem contas de pagamento e devem manter os recursos dos clientes segregados de seu patrimônio próprio, não podendo emprestar como bancos sem licença específica.'
+          },
+          {
+            id: 'p3_q7', m: 1, t: 'caso',
+            q: 'Um empresário contrata um financiamento em dólares e, para se proteger de uma eventual alta da moeda norte-americana, busca um instrumento derivativo que troque a variação cambial por uma taxa de juros doméstica (CDI). Esse contrato denomina-se:',
+            o: ['Swap Cambial.', 'Letra de Câmbio (LC).', 'Certificado de Depósito Bancário (CDB).', 'Debênture Simples.'],
+            a: 0,
+            e: 'O Swap Cambial permite trocar fluxos indexados à variação do dólar por juros em reais (CDI), funcionando como hedge cambial.'
+          },
+          {
+            id: 'p3_q8', m: 1, t: 'caso',
+            q: 'A taxa DI (CDI) utilizada como principal referência de rentabilidade da renda fixa pós-fixada no Brasil é apurada e divulgada diariamente pela:',
+            o: ['B3, com base nas operações de emissão de Depósitos Interfinanceiros de um dia útil realizadas entre instituições financeiras.', 'Receita Federal do Brasil, com base na arrecadação mensal do IOF.', 'SUSEP, com base nos prêmios de seguros emitidos no país.', 'PREVIC, com base na rentabilidade dos fundos de pensão.'],
+            a: 0,
+            e: 'A B3 apura e divulga diariamente a Taxa DI a partir das operações interbancárias de curtíssimo prazo (1 dia) registradas em seu sistema.'
+          },
+          {
+            id: 'p3_q9', m: 1, t: 'caso',
+            q: 'Ao analisar o fluxo de caixa descontado de um investimento, quanto maior for a taxa de desconto (custo de oportunidade) aplicada aos fluxos futuros:',
+            o: ['Maior será o Valor Presente Líquido (VPL) do projeto.', 'Menor será o Valor Presente Líquido (VPL) do projeto, pois os valores futuros sofrem maior desconto no tempo.', 'Inalterado permanecerá o VPL, pois a taxa de desconto não afeta valores presentes.', 'Maior será o prazo de retorno (payback) simples sem desconto.'],
+            a: 1,
+            e: 'O valor presente é inversamente proporcional à taxa de desconto: quanto maior o custo de oportunidade, menor o valor presente dos fluxos futuros e menor o VPL.'
+          },
+          {
+            id: 'p3_q10', m: 1, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Apliquei R$ 150.000,00 em títulos do Tesouro Direto pela corretora do meu banco. Se essa corretora quebrar amanhã, eu perco meus títulos públicos ou preciso acionar o FGC?' }
+            ],
+            q: 'Qual é a explicação tecnicamente correta do profissional certificado CPA?',
+            o: [
+              'Você precisa acionar o FGC, que reembolsará os R$ 150.000,00 em até 30 dias.',
+              'Você não perde os títulos nem precisa do FGC. Os títulos públicos ficam registrados em seu CPF no sistema Selic/B3 sob custódia segregada do patrimônio da corretora e são garantidos diretamente pelo Tesouro Nacional, bastando transferir a custódia para outra instituição.',
+              'Os títulos públicos são liquidados automaticamente pela CVM pelo preço de compra.',
+              'Você perde os rendimentos acumulados e recebe apenas o valor principal aplicado.'
+            ],
+            a: 1,
+            e: 'Títulos públicos ficam registrados no CPF do investidor de forma segregada do patrimônio da corretora e contam com garantia soberana do Tesouro Nacional.'
+          },
+
+          // --- PROVA 3: MÓDULO 2 (11 a 30) ---
+          {
+            id: 'p3_q11', m: 2, t: 'caso',
+            q: 'Um investidor busca um título público federal que pague fluxos periódicos de renda a cada seis meses, além da proteção contra a inflação medida pelo IPCA. O título indicado é o:',
+            o: ['Tesouro Selic (LFT).', 'Tesouro IPCA+ com Juros Semestrais (NTN-B).', 'Tesouro Prefixado (LTN).', 'Tesouro IPCA+ (NTN-B Principal).'],
+            a: 1,
+            e: 'O Tesouro IPCA+ com Juros Semestrais (NTN-B) paga cupons semestrais corrigidos pelo IPCA, atendendo a quem busca fluxo periódico de renda.'
+          },
+          {
+            id: 'p3_q12', m: 2, t: 'caso',
+            q: 'Qual dos títulos privados listados abaixo tem como lastro operações de financiamento do setor imobiliário, é emitido exclusivamente por instituições financeiras autorizadas (como bancos múltiplos com carteira de crédito imobiliário), possui cobertura do FGC e é isento de IR para pessoa física?',
+            o: ['CRI (Certificado de Recebíveis Imobiliários).', 'LCI (Letra de Crédito Imobiliário).', 'Debênture Incentivada.', 'CDB Pós-fixado.'],
+            a: 1,
+            e: 'A LCI une lastro imobiliário, emissão bancária, cobertura do FGC e isenção de IR para investidores pessoas físicas.'
+          },
+          {
+            id: 'p3_q13', m: 2, t: 'caso',
+            q: 'Um cliente aplicou R$ 20.000,00 em um Recibo de Depósito Bancário (RDB) com prazo de vencimento de 240 dias corridos. Diferentemente de um CDB com liquidez diária, o RDB caracteriza-se por ser:',
+            o: ['Inegociável e intransferível antes do vencimento, mantendo a cobertura do FGC até o limite regulamentar.', 'Isento de Imposto de Renda para qualquer prazo de aplicação.', 'Desprovido de cobertura do FGC.', 'Negociado livremente no mercado secundário da B3 com isenção de IOF.'],
+            a: 0,
+            e: 'O RDB possui cobertura do FGC e tributação regressiva igual ao CDB, mas é inegociável e intransferível antes do vencimento.'
+          },
+          {
+            id: 'p3_q14', m: 2, t: 'caso',
+            q: 'No mercado de renda variável, quando uma companhia aberta já listada na B3 realiza uma nova emissão pública de ações para captar recursos adicionais no mercado, essa operação denomina-se:',
+            o: ['IPO (Oferta Pública Inicial).', 'Follow-on (Oferta Pública Subsequente).', 'OPA de fechamento de capital.', 'Inplit (grupamento de ações).'],
+            a: 1,
+            e: 'Enquanto o IPO é a primeira oferta pública (abertura de capital), ofertas subsequentes de companhias já listadas chamam-se Follow-on.'
+          },
+          {
+            id: 'p3_q15', m: 2, t: 'caso',
+            q: 'Sobre a tributação de Juros sobre Capital Próprio (JCP) recebidos por um acionista pessoa física residente no Brasil, afirma-se corretamente que:',
+            o: ['Há retenção de Imposto de Renda na fonte à alíquota de 15%, constituindo tributação definitiva (exclusiva na fonte) para a pessoa física.', 'São totalmente isentos de Imposto de Renda, assim como os dividendos.', 'Devem ser somados ao salário na tabela progressiva de até 27,5%.', 'Sofrem retenção de 20% de IR apenas quando superam R$ 20.000,00 no mês.'],
+            a: 0,
+            e: 'JCP sofrem retenção exclusiva de 15% de IR na fonte pela empresa pagadora (diferente dos dividendos, que são isentos).'
+          },
+          {
+            id: 'p3_q16', m: 2, t: 'caso',
+            q: 'Conforme a Resolução CVM nº 175, um fundo de investimento pode investir em cotas de outros fundos. Quando um fundo aplica no mínimo 95% de seu patrimônio líquido em cotas de um único fundo investido (chamado de fundo master), ele atua na estrutura de:',
+            o: ['Fundo Espelho (Feeder).', 'Fundo Exclusivo Fechado.', 'Clube de Investimento.', 'Fundo de Índice (ETF).'],
+            a: 0,
+            e: 'Na estrutura Master-Feeder, os fundos espelho (Feeders) aplicam pelo menos 95% de seu patrimônio em um único fundo Master que concentra a gestão dos ativos.'
+          },
+          {
+            id: 'p3_q17', m: 2, t: 'caso',
+            q: 'Um cotista aplicou R$ 100.000,00 em um Fundo Multimercado de Longo Prazo em janeiro e resgatou o valor integral em setembro do mesmo ano (250 dias corridos após a aplicação). Sabendo que em maio já havia ocorrido a retenção do come-cotas de 15% sobre os rendimentos até aquela data, no momento do resgate em setembro:',
+            o: ['Não haverá cobrança adicional de IR, pois o come-cotas de 15% quita definitivamente o imposto.', 'Será cobrada a alíquota complementar de 5% sobre os rendimentos já tributados no come-cotas (para completar os 20% devidos na faixa de 181 a 360 dias), além de 20% sobre os rendimentos gerados entre maio e setembro.', 'Será devolvido ao cotista metade do imposto retido em maio.', 'Incidirá alíquota adicional de 22,5% sobre o valor total resgatado.'],
+            a: 1,
+            e: 'Como o resgate ocorreu em 250 dias (faixa de 20% na tabela regressiva) e o come-cotas antecipou 15%, cobra-se a diferença de 5% no resgate.'
+          },
+          {
+            id: 'p3_q18', m: 2, t: 'caso',
+            q: 'Para que um fundo de investimento seja classificado tributariamente como de Longo Prazo pela Receita Federal, a carteira de títulos do fundo deve manter prazo médio superior a:',
+            o: ['180 dias.', '365 dias.', '720 dias.', '90 dias.'],
+            a: 1,
+            e: 'Fundos de Longo Prazo para fins tributários são aqueles cuja carteira de títulos possui prazo médio superior a 365 dias.'
+          },
+          {
+            id: 'p3_q19', m: 2, t: 'caso',
+            q: 'Um investidor pessoa física contratou um plano VGBL com regime regressivo e realizou um único aporte de R$ 80.000,00. Exatamente 3 anos depois, o saldo total acumulado era de R$ 105.000,00 e ele solicitou o resgate total. O valor do Imposto de Renda retido na fonte será de:',
+            o: ['R$ 7.500,00 (30% aplicados exclusivamente sobre os rendimentos de R$ 25.000,00).', 'R$ 31.500,00 (30% aplicados sobre o saldo total de R$ 105.000,00).', 'R$ 3.750,00 (15% aplicados sobre os rendimentos de R$ 25.000,00).', 'R$ 6.250,00 (25% aplicados sobre os rendimentos de R$ 25.000,00).'],
+            a: 0,
+            e: 'No VGBL o IR incide apenas sobre os rendimentos (R$ 105 mil - R$ 80 mil = R$ 25 mil). Entre 2 e 4 anos na regressiva, a alíquota é 30%: 30% × R$ 25.000 = R$ 7.500.'
+          },
+          {
+            id: 'p3_q20', m: 2, t: 'caso',
+            q: 'Um investidor deseja deduzir suas contribuições de previdência complementar na Declaração de Ajuste Anual do IR (modelo completo). Além de respeitar o teto de 12% da renda bruta tributável anual, a legislação exige que ele:',
+            o: ['Seja contribuinte do Regime Geral de Previdência Social (INSS) ou de Regime Próprio de Previdência Social (RPPS), exceto no caso de aposentados/pensionistas desses regimes que estão dispensados da contribuição.', 'Aplique exclusivamente em planos VGBL com tabela progressiva.', 'Mantenha o plano bloqueado por no mínimo 20 anos sem possibilidade de portabilidade.', 'Não possua nenhum outro investimento em renda fixa ou ações.'],
+            a: 0,
+            e: 'Para deduzir aportes ao PGBL na declaração completa, o titular deve contribuir para a previdência oficial (INSS ou RPPS), salvo se já for aposentado/pensionista.'
+          },
+          {
+            id: 'p3_q21', m: 2, t: 'caso',
+            q: 'Um Certificado de Operações Estruturadas (COE) na modalidade de "Valor Nominal Protegido" garante ao investidor no vencimento:',
+            o: ['No mínimo a devolução do capital nominal investido (sem correção monetária caso o cenário de alta não se confirme), mais o ganho atrelado ao ativo subjacente conforme as regras do DIE.', 'O capital investido corrigido integralmente pelo IPCA mais 6% ao ano em qualquer cenário.', 'Cobertura do FGC até R$ 250 mil caso o banco emissor sofra intervenção.', 'Liquidez diária sem qualquer deságio caso o investidor resgate antes do vencimento.'],
+            a: 0,
+            e: 'No COE de Valor Nominal Protegido, o emissor garante no vencimento a devolução de pelo menos o valor nominal aplicado (sujeito ao risco de crédito do banco).'
+          },
+          {
+            id: 'p3_q22', m: 2, t: 'caso',
+            q: 'Em um Fundo de Investimento em Ações (FIA), a composição mínima obrigatória da carteira em ações, bônus de subscrição, recibos de subscrição, certificados de depósito de ações (BDRs) ou cotas de fundos de ações/ETFs de ações deve ser de, no mínimo:',
+            o: ['50% do patrimônio líquido.', '67% do patrimônio líquido.', '80% do patrimônio líquido.', '95% do patrimônio líquido.'],
+            a: 1,
+            e: 'Fundos de Ações devem investir no mínimo 67% de seu patrimônio líquido em ações e ativos equiparados.'
+          },
+          {
+            id: 'p3_q23', m: 2, t: 'caso',
+            q: 'Um investidor negocia cotas de um Fundo de Investimento Imobiliário (FII) na B3 e vende sua posição com ganho de capital líquido de R$ 5.000,00. Sobre esse ganho de capital na alienação das cotas incide Imposto de Renda à alíquota de:',
+            o: ['0%, pois vendas até R$ 20.000,00 no mês são isentas como nas ações.', '15% recolhidos via DARF pelo próprio investidor.', '20% recolhidos via DARF pelo próprio investidor (não existe isenção de R$ 20 mil/mês para venda de cotas de FII).', '15% retidos na fonte pela corretora.'],
+            a: 2,
+            e: 'A venda de cotas de FII com lucro na bolsa sofre incidência de 20% de IR via DARF, sem a faixa de isenção de R$ 20 mil/mês (que vale apenas para ações).'
+          },
+          {
+            id: 'p3_q24', m: 2, t: 'caso',
+            q: 'Ao analisar o risco de liquidez de um fundo de investimento, o indicador "D+0 / D+1" informado na lâmina significa que:',
+            o: ['A conversão da cota ocorre no mesmo dia útil da solicitação de resgate (D+0) e o pagamento financeiro na conta ocorre no primeiro dia útil subsequente (D+1).', 'O fundo só permite resgates uma vez por ano no mês de janeiro.', 'O investidor paga multa de 1% ao dia se resgatar antes de 30 dias.', 'A cota é calculada apenas no último dia útil de cada mês.'],
+            a: 0,
+            e: 'O primeiro prazo indica a cotização (conversão das cotas em dinheiro: D+0) e o segundo indica a liquidação financeira na conta (D+1).'
+          },
+          {
+            id: 'p3_q25', m: 2, t: 'caso',
+            q: 'Qual das afirmações abaixo descreve corretamente o risco de crédito de uma Debênture?',
+            o: ['Risco de a taxa Selic cair e reduzir o rendimento pós-fixado do título.', 'Risco de a empresa emissora não honrar o pagamento periódico dos juros ou a devolução do principal no vencimento (inadimplência ou deterioração de rating).', 'Risco de o investidor não encontrar compradores no mercado secundário da B3.', 'Risco de o Banco Central alterar a alíquota do depósito compulsório.'],
+            a: 1,
+            e: 'Risco de crédito refere-se à possibilidade de descumprimento das obrigações financeiras (calote) ou rebaixamento da nota de crédito (rating) do emissor.'
+          },
+          {
+            id: 'p3_q26', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Tenho R$ 100.000,00 em um plano VGBL na Seguradora Alfa com taxa de carregamento de 2% e taxa de administração de 2,5% ao ano. Posso transferir esse saldo para um VGBL mais barato na Seguradora Beta sem ter que resgatar e pagar Imposto de Renda agora?' }
+            ],
+            q: 'Qual é a resposta tecnicamente correta do profissional certificado CPA?',
+            o: [
+              'Não. Toda mudança de seguradora exige resgate total com pagamento imediato de Imposto de Renda.',
+              'Sim, por meio da portabilidade externa entre planos VGBL. A transferência ocorre diretamente entre as seguradoras sem incidência de Imposto de Renda e mantendo o histórico de prazo dos aportes.',
+              'Sim, mas você precisa converter o VGBL em um PGBL antes de solicitar a transferência.',
+              'Apenas se o plano estiver na Seguradora Alfa há mais de 10 anos.'
+            ],
+            a: 1,
+            e: 'A portabilidade permite migrar recursos entre planos de mesma modalidade (VGBL para VGBL) em outra seguradora sem tributação e preservando o prazo já decorrido.'
+          },
+          {
+            id: 'p3_q27', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Comprei um CDB que rende 110% do CDI com vencimento em 3 anos e liquidez apenas no vencimento. Se eu precisar do dinheiro daqui a 6 meses, consigo sacar direto na minha conta corrente pelo aplicativo?' }
+            ],
+            q: 'Como o profissional deve orientar o cliente?',
+            o: [
+              'Sim, todo CDB permite resgate automático no aplicativo a qualquer dia sem perda de rentabilidade.',
+              'Não. Como o título tem liquidez apenas no vencimento, ele não possui resgate antecipado automático na curva; eventual saída antecipada dependeria de negociação no mercado secundário sujeita a deságio e disponibilidade de comprador.',
+              'Sim, basta acionar o FGC para antecipar o vencimento do título.',
+              'Sim, pagando apenas uma tarifa fixa de R$ 10,00 pelo resgate antecipado.'
+            ],
+            a: 1,
+            e: 'Títulos com carência ou liquidez apenas no vencimento não garantem resgate antecipado; a venda no mercado secundário pode gerar deságio (marcação a mercado).'
+          },
+          {
+            id: 'p3_q28', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Quero investir em ações pela primeira vez, mas tenho apenas R$ 5.000,00 e não sei analisar balanços de empresas. Existe algum produto que me dê diversificação imediata em dezenas de ações com baixo valor inicial?' }
+            ],
+            q: 'Qual alternativa técnica atende diretamente à necessidade apresentada pelo cliente (sujeita à compatibilidade com seu perfil API)?',
+            o: [
+              'Um ETF (Fundo de Índice) de ações negociado na B3 ou um Fundo de Investimento em Ações diversificado, que permitem acesso a uma cesta de empresas com baixo aporte inicial.',
+              'Um Tesouro Selic, pois ele replica automaticamente o desempenho das 80 maiores ações da bolsa.',
+              'Uma LCI de 90 dias, que oferece diversificação acionária com cobertura do FGC.',
+              'Um título de capitalização mensal atrelado ao CDI.'
+            ],
+            a: 0,
+            e: 'ETFs e Fundos de Ações oferecem diversificação instantânea e gestão profissional/passiva mesmo com baixos valores de entrada.'
+          },
+          {
+            id: 'p3_q29', m: 2, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'No mês de junho vendi R$ 19.000,00 em ações (swing trade) com lucro de R$ 3.000,00, e no mesmo dia fiz um day trade com ações onde lucrei R$ 400,00. Como o total das vendas do mês foi menor que R$ 20.000,00, estou isento de pagar IR sobre o day trade também?' }
+            ],
+            q: 'Qual é a explicação tributária correta?',
+            o: [
+              'Sim, a isenção de R$ 20.000,00 mensais vale tanto para swing trade quanto para day trade.',
+              'Não. A isenção para vendas até R$ 20.000,00 no mês aplica-se exclusivamente às operações comuns (swing trade); operações de day trade não têm isenção e são tributadas em 20% sobre o lucro líquido.',
+              'Você paga 15% sobre os R$ 400,00 apenas se o lucro ultrapassar R$ 1.000,00 no ano.',
+              'Não há imposto algum, pois a corretora retém os 20% integrais na fonte.'
+            ],
+            a: 1,
+            e: 'A isenção mensal de R$ 20 mil em vendas à vista vale apenas para swing trade. Operações de day trade sempre são tributadas em 20% sobre o lucro líquido.'
+          },
+          {
+            id: 'p3_q30', m: 2, t: 'caso',
+            q: 'Quando um investidor adquire um título privado pós-fixado atrelado a um percentual do CDI (por exemplo, 105% do CDI), o principal fator de risco de mercado (variação de preço) é baixo, mas o retorno nominal recebido acompanhará:',
+            o: ['As oscilações da taxa básica de juros da economia (Selic/CDI) ao longo do período.', 'Exclusivamente a variação do dólar comercial PTAX.', 'O desempenho do índice Ibovespa.', 'A taxa de inflação medida pelo IGP-M sem qualquer componente de juros.'],
+            a: 0,
+            e: 'Ativos pós-fixados indexados ao CDI têm baixíssima oscilação de preço (marcação a mercado mínima), mas seu retorno varia conforme a trajetória da taxa básica de juros.'
+          },
+
+          // --- PROVA 3: MÓDULO 3 (31 a 45) ---
+          {
+            id: 'p3_q31', m: 3, t: 'caso',
+            q: 'Na aplicação da Resolução CVM nº 30 (Suitability), caso haja divergência entre o objetivo declarado pelo cliente (ex.: preservar capital sem aceitar oscilações) e a sua disposição para assumir riscos (ex.: selecionar ativos alavancados no questionário), o profissional deve:',
+            o: ['Considerar apenas a resposta mais arrojada para maximizar a comissão da instituição.', 'Adotar postura prudente, esclarecendo a contradição com o cliente e priorizando a preservação de capital e a adequação aos seus objetivos reais.', 'Ignorar o questionário e aplicar metade em ações e metade em criptoativos.', 'Dispensar o preenchimento do API e registrar o cliente como Investidor Profissional.'],
+            a: 1,
+            e: 'Havendo incoerência no questionário API, a CVM 30 exige postura diligente para esclarecer a contradição e resguardar os objetivos e a capacidade financeira real do cliente.'
+          },
+          {
+            id: 'p3_q32', m: 3, t: 'caso',
+            q: 'Um casal possui renda líquida mensal conjunta de R$ 14.000,00 e despesas mensais totais de R$ 15.500,00, cobrindo a diferença mensal com limite de cheque especial. Ao analisar o fluxo de caixa familiar, o diagnóstico correto indica:',
+            o: ['Superávit orçamentário de R$ 1.500,00 mensais.', 'Déficit orçamentário mensal de R$ 1.500,00 (taxa de poupança negativa), exigindo corte imediato de despesas ou aumento de receitas antes de iniciar investimentos.', 'Equilíbrio financeiro adequado desde que o limite do cheque especial seja ampliado.', 'Capacidade de investir R$ 1.500,00 por mês em fundos imobiliários.'],
+            a: 1,
+            e: 'Despesas (R$ 15.500) superiores às receitas (R$ 14.000) geram déficit mensal de R$ 1.500 e endividamento caro; o orçamento precisa ser equilibrado antes de investir.'
+          },
+          {
+            id: 'p3_q33', m: 3, t: 'caso',
+            q: 'Um investidor comprou ações de uma mineradora por R$ 80,00. Após mudanças estruturais no setor, o preço caiu para R$ 45,00 e os analistas estimam valor justo de R$ 42,00. Ainda assim, o investidor mantém o papel afirmando que "R$ 80,00 é o preço real da ação e ela precisa voltar para lá". Esse apego irracional a um preço de referência passado caracteriza o viés de:',
+            o: ['Ancoragem.', 'Efeito manada.', 'Disponibilidade.', 'Excesso de confiança.'],
+            a: 0,
+            e: 'Fixar-se em um valor histórico arbitrário (preço de compra de R$ 80) ignorando os novos fundamentos econômicos é o viés da ancoragem.'
+          },
+          {
+            id: 'p3_q34', m: 3, t: 'caso',
+            q: 'Qual estratégia prática ajuda o investidor a mitigar vieses emocionais (como efeito manada e aversão à perda) na construção de patrimônio de longo prazo?',
+            o: ['Acompanhar cotações minuto a minuto e girar toda a carteira a cada notícia política.', 'Seguir uma política de investimentos definida por escrito, com diversificação de ativos, aportes regulares e rebalanceamento periódico disciplinado.', 'Concentrar 100% do patrimônio na ação que mais subiu na semana anterior.', 'Resgatar todos os investimentos sempre que ocorrer qualquer queda temporária na bolsa.'],
+            a: 1,
+            e: 'Disciplina de aportes regulares, diversificação e rebalanceamento periódico reduzem o impacto de decisões impulsivas movidas por emoções de curto prazo.'
+          },
+          {
+            id: 'p3_q35', m: 3, t: 'caso',
+            q: 'Na Prevenção à Lavagem de Dinheiro e ao Financiamento do Terrorismo (PLD/FTP), são consideradas Pessoas Expostas Politicamente (PEPs) no Brasil:',
+            o: ['Apenas os diretores de bancos privados e gerentes de agências bancárias.', 'Detentores de mandatos eletivos (como prefeitos, deputados, senadores), ministros, magistrados de tribunais superiores e ocupantes de altos cargos públicos relevantes, abrangendo também seus familiares e estreitos colaboradores.', 'Qualquer cidadão brasileiro que possua mais de R$ 100.000,00 aplicados em poupança.', 'Exclusivamente cidadãos estrangeiros residentes fora do território nacional.'],
+            a: 1,
+            e: 'PEPs são ocupantes de cargos e funções públicas relevantes (além de seus familiares e estreitos colaboradores), exigindo diligência reforçada por até 5 anos após deixarem o cargo.'
+          },
+          {
+            id: 'p3_q36', m: 3, t: 'caso',
+            q: 'A técnica de lavagem de dinheiro conhecida como smurfing (ou estruturação) consiste em:',
+            o: ['Fracionar grandes quantias de dinheiro em espécie em múltiplos depósitos ou transferências de menor valor para tentar burlar os limites de controle e comunicação automática das instituições financeiras.', 'Investir exclusivamente em títulos públicos federais de longo prazo.', 'Declarar integralmente recursos ilícitos no Imposto de Renda como doação.', 'Realizar operações de arbitragem cambial autorizadas pelo Banco Central.'],
+            a: 0,
+            e: 'Smurfing é o fracionamento de valores ilícitos em diversas operações menores para evitar o disparo de alertas automáticos de valores em espécie.'
+          },
+          {
+            id: 'p3_q37', m: 3, t: 'caso',
+            q: 'O dever de sigilo bancário (Lei Complementar nº 105/2001) obriga as instituições financeiras a conservarem sigilo em suas operações ativas e passivas e serviços prestados. Não constitui violação do dever de sigilo:',
+            o: ['Fornecer o extrato bancário de um cliente ao seu empregador sem autorização judicial ou do titular.', 'A comunicação de operações suspeitas de lavagem de dinheiro ao COAF e o fornecimento de informações ao Banco Central, à CVM ou ao Poder Judiciário nos termos da lei.', 'Divulgar o saldo de investimentos de um correntista para um corretor de imóveis parceiro sem consentimento.', 'Comentar movimentações financeiras de clientes em redes sociais sem citar o CPF, mas identificando o nome completo.'],
+            a: 1,
+            e: 'A comunicação ao COAF e o atendimento a requisições legais de órgãos supervisores (BCB/CVM) ou do Poder Judiciário constituem exceções legais expressas na LC 105/2001.'
+          },
+          {
+            id: 'p3_q38', m: 3, t: 'caso',
+            q: 'De acordo com os princípios éticos da ANBIMA e a Resolução CMN nº 4.949, diante de um conflito de interesses (por exemplo, um produto que paga maior comissão ao distribuidor, mas é menos vantajoso ou inadequado ao cliente em comparação a outro produto disponível), o profissional deve:',
+            o: ['Priorizar o produto de maior remuneração para atingir sua meta comercial sem informar o cliente.', 'Colocar o interesse do cliente em primeiro lugar, atuando com transparência e recomendando o produto mais adequado às necessidades e ao perfil do investidor.', 'Omitir a existência do produto mais barato e apresentar apenas o mais caro.', 'Dividir a aplicação do cliente sem consultá-lo.'],
+            a: 1,
+            e: 'A ética fiduciária e a CMN 4.949 determinam que o interesse legítimo do cliente deve sempre prevalecer sobre metas comerciais ou comissionamento.'
+          },
+          {
+            id: 'p3_q39', m: 3, t: 'caso',
+            q: 'Um trabalhador autônomo com renda mensal variável e sem estabilidade empregatícia deseja constituir sua reserva de emergência. Em comparação a um servidor público estatutário com despesas mensais idênticas, a reserva de emergência do trabalhador autônomo deve ser:',
+            o: ['Menor (cerca de 1 mês de despesas), pois ele possui maior flexibilidade de horários.', 'Maior (próxima a 12 meses de despesas essenciais), devido à maior imprevisibilidade de suas receitas mensais.', 'Alocada integralmente em ações de alta volatilidade para compensar a variação de renda.', 'Dispensável, uma vez que autônomos não possuem gastos fixos.'],
+            a: 1,
+            e: 'Quanto maior a instabilidade ou variabilidade da renda profissional (autônomos, empresários), maior deve ser a reserva de emergência (perto de 12 meses de gastos).'
+          },
+          {
+            id: 'p3_q40', m: 3, t: 'caso',
+            q: 'No atendimento presencial ou digital, a escuta ativa e o levantamento completo dos objetivos financeiros do cliente têm como finalidade principal:',
+            o: ['Identificar a real necessidade, o horizonte de tempo e a tolerância a risco antes de estruturar qualquer recomendação de investimento.', 'Convencer o cliente a contratar o maior número possível de produtos na primeira conversa.', 'Substituir a obrigatoriedade legal do preenchimento do questionário API.', 'Transferir a responsabilidade pela escolha dos ativos exclusivamente ao caixa da agência.'],
+            a: 0,
+            e: 'O diagnóstico consultivo começa pela escuta ativa para alinhar prazo, liquidez, objetivos e tolerância a risco antes de apresentar soluções.'
+          },
+          {
+            id: 'p3_q41', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Recebi uma herança de R$ 200.000,00 hoje e quero aposentar daqui a 15 anos, mas tenho pavor de ver meu saldo cair R$ 1,00 sequer no extrato mensal. O que você me recomenda?' }
+            ],
+            q: 'Qual a condução mais adequada do profissional certificado CPA?',
+            o: [
+              'Coloque tudo em ações de dividendos, pois no longo prazo elas nunca caem.',
+              'Considerando sua baixa tolerância a oscilações (perfil conservador), devemos priorizar ativos pós-fixados de baixíssima volatilidade, como Tesouro Selic ou CDB DI de instituições sólidas, explicando que ativos prefixados ou de renda variável oscilam no curto prazo.',
+              'Invista 100% em Tesouro IPCA+ 2045 e não olhe o extrato pelos próximos 15 anos.',
+              'Aplique em um fundo multimercado alavancado para multiplicar a herança rapidamente.'
+            ],
+            a: 1,
+            e: 'Mesmo com prazo longo (15 anos), a tolerância emocional nula a quedas mensais exige ativos pós-fixados sem volatilidade negativa de marcação a mercado.'
+          },
+          {
+            id: 'p3_q42', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Fui informado de que minha conta está sob análise do setor de prevenção à lavagem de dinheiro. Você pode me dizer agora se o banco já comunicou minhas movimentações ao COAF?' }
+            ],
+            q: 'Qual deve ser a postura legal do profissional?',
+            o: [
+              'Sim, vou imprimir o protocolo de envio ao COAF para você acompanhar o processo.',
+              'Por determinação legal (Lei nº 9.613/98), a instituição financeira é estritamente proibida de confirmar, negar ou fornecer qualquer informação sobre comunicações realizadas ao COAF, podendo apenas solicitar documentação cadastral/origem lícita de recursos para atualização regular.',
+              'Ainda não comunicamos, mas se você encerrar a conta hoje nós cancelamos o envio.',
+              'Sim, mas somente se você assinar um termo de confidencialidade com o gerente.'
+            ],
+            a: 1,
+            e: 'O sigilo sobre comunicações ao COAF é absoluto perante o cliente e terceiros (art. 11 da Lei 9.613/98).'
+          },
+          {
+            id: 'p3_q43', m: 3, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Quero financiar um carro em 60 meses, mas não sei quanto a parcela vai pesar no meu orçamento. O vendedor da loja só me mostrou o valor da parcela sem dizer a taxa de juros total. Como devo avaliar essa proposta?' }
+            ],
+            q: 'Qual a orientação financeira correta?',
+            o: [
+              'Se a parcela cabe no seu saldo atual da conta, feche o negócio imediatamente sem olhar as taxas.',
+              'Exija o Custo Efetivo Total (CET) da operação — que inclui juros, tarifas, seguros e impostos — e verifique o comprometimento da renda mensal para não comprometer sua reserva de emergência e despesas essenciais.',
+              'Financie em 60 meses e use o cheque especial nos meses em que a parcela apertar.',
+              'Peça para incluir o seguro do carro na parcela como condição obrigatória para aprovar o crédito.'
+            ],
+            a: 1,
+            e: 'O Custo Efetivo Total (CET) expressa em percentual anual todos os encargos e despesas da operação de crédito, sendo obrigatório antes da contratação.'
+          },
+          {
+            id: 'p3_q44', m: 3, t: 'caso',
+            q: 'Um cliente de perfil arrojado deseja investir em um Fundo Multimercado que utiliza estratégias com derivativos e pode apresentar perdas superiores ao patrimônio líquido. Conforme a Resolução CVM nº 175, caso o regulamento da classe NÃO preveja limitação de responsabilidade dos cotistas, o cliente deve assinar:',
+            o: ['Termo de ciência e assunção de responsabilidade ilimitada, declarando estar ciente da possibilidade de patrimônio líquido negativo e da eventual necessidade de aportar recursos adicionais para cobrir prejuízos.', 'Procuração transferindo a dívida para o administrador fiduciário.', 'Contrato de seguro garantia junto à SUSEP.', 'Declaração de isenção de Imposto de Renda.'],
+            a: 0,
+            e: 'Pela CVM 175, se o regulamento não limitar a responsabilidade do cotista, exige-se termo expresso de ciência sobre o risco de patrimônio líquido negativo.'
+          },
+          {
+            id: 'p3_q45', m: 3, t: 'caso',
+            q: 'Na gestão do relacionamento de longo prazo com o investidor, a revisão periódica da carteira (rebalanceamento) é recomendada principalmente quando:',
+            o: ['Ocorrem mudanças relevantes nos objetivos, na situação financeira do cliente (casamento, nascimento de filhos, aposentadoria) ou desvios significativos nos percentuais alvo de cada classe de ativo.', 'O índice Ibovespa oscila 0,5% em um único dia útil.', 'O banco lança uma campanha promocional de títulos de capitalização.', 'O cliente solicita um extrato consolidado mensal.'],
+            a: 0,
+            e: 'O acompanhamento contínuo ajusta a carteira às mudanças de fase de vida do cliente e recompõe os pesos estratégicos definidos na alocação.'
+          },
+
+          // --- PROVA 3: MÓDULO 4 (46 a 50) ---
+          {
+            id: 'p3_q46', m: 4, t: 'caso',
+            q: 'A tokenização de ativos financeiros (como recebíveis, cotas de fundos ou títulos de dívida) consiste em:',
+            o: ['Converter ativos físicos ou direitos financeiros em representações digitais registradas em redes blockchain/DLT, permitindo fracionamento, rastreabilidade e liquidação programável.', 'Imprimir certificados físicos em papel-moeda para guarda em cofres bancários.', 'Eliminar a necessidade de registro regulatório junto à CVM ou ao Banco Central.', 'Substituir todas as ações da B3 por moedas estrangeiras.'],
+            a: 0,
+            e: 'Tokenização é a representação digital de direitos ou ativos reais/financeiros em infraestrutura DLT/blockchain, viabilizando fracionamento e liquidação inteligente.'
+          },
+          {
+            id: 'p3_q47', m: 4, t: 'caso',
+            q: 'No âmbito das Finanças Sustentáveis, os chamados Green Bonds (Títulos Verdes) e Social Bonds são títulos de dívida cujos recursos captados são destinados exclusivamente a:',
+            o: ['Financiar projetos com benefícios ambientais comprovados (energia renovável, eficiência energética, saneamento) ou projetos de impacto social positivo (habitação acessível, educação, saúde).', 'Cobrir despesas correntes administrativas de bancos comerciais sem destinação específica.', 'Especular no mercado futuro de moedas estrangeiras.', 'Garantir rentabilidade mínima isenta de risco de crédito pelo FGC.'],
+            a: 0,
+            e: 'Títulos temáticos (Green e Social Bonds) vinculam o uso dos recursos captados a projetos ambientais ou sociais mensuráveis e auditáveis.'
+          },
+          {
+            id: 'p3_q48', m: 4, t: 'caso',
+            q: 'As Fintechs de crédito reguladas pelo Banco Central do Brasil dividem-se principalmente em Sociedade de Crédito Direto (SCD) e Sociedade de Empréstimo entre Pessoas (SEP). A principal característica da SCD é:',
+            o: ['Realizar operações de empréstimo, financiamento e aquisição de direitos creditórios exclusivamente por meio de plataforma eletrônica, utilizando capital próprio (sem captar recursos do público).', 'Captar depósitos à vista e poupança do público em agências físicas.', 'Atuar como corretora de seguros supervisionada pela SUSEP.', 'Emitir moeda eletrônica com garantia ilimitada do Tesouro Nacional.'],
+            a: 0,
+            e: 'A SCD empresta exclusivamente via plataforma digital utilizando capital próprio, enquanto a SEP intermedia operações peer-to-peer entre credores e devedores.'
+          },
+          {
+            id: 'p3_q49', m: 4, t: 'caso',
+            q: 'A Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018) impacta diretamente as instituições financeiras e o Open Finance ao assegurar ao titular dos dados pessoais o direito de:',
+            o: ['Confirmar a existência de tratamento, acessar seus dados, corrigir informações incompletas/inexatas e revogar o consentimento a qualquer momento.', 'Exigir que o banco apague registros obrigatórios de prevenção à lavagem de dinheiro exigidos pelo Banco Central.', 'Vender os dados cadastrais de outros clientes da mesma agência.', 'Movimentar contas bancárias sem qualquer processo de autenticação ou verificação de identidade.'],
+            a: 0,
+            e: 'A LGPD garante autodeterminação informativa (acesso, retificação e revogação de consentimento), ressalvadas as obrigações legais de guarda regulatória (como PLD/FTP).'
+          },
+          {
+            id: 'p3_q50', m: 4, t: 'arvore',
+            d: [
+              { s: 'Cliente', text: 'Recebi uma proposta para investir em uma plataforma estrangeira que promete retorno fixo garantido de 5% ao mês em criptoativos por meio de "robôs de Inteligência Artificial sem risco". Vale a pena colocar minhas economias?' }
+            ],
+            q: 'Qual é o alerta técnico e preventivo correto do profissional certificado CPA?',
+            o: [
+              'Sim, algoritmos de Inteligência Artificial conseguem eliminar totalmente o risco do mercado de criptoativos.',
+              'Não. Promessas de rentabilidade fixa elevada e "sem risco" em ativos de alta volatilidade como criptoativos são fortes indícios de fraude financeira (pirâmide/golpe), além de não possuírem supervisão local nem garantia do FGC.',
+              'Vale a pena se você investir até R$ 250 mil, pois o Banco Central cobre perdas em plataformas internacionais.',
+              'Coloque metade do seu patrimônio e resgate apenas após 10 anos para aproveitar a tabela regressiva da previdência.'
+            ],
+            a: 1,
+            e: 'Nenhum algoritmo elimina risco de mercado em criptoativos; promessas de ganhos altos garantidos sem risco configuram alerta clássico de golpe/pirâmide financeira.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DO APLICATIVO & PERSISTÊNCIA (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'simulado_cpa_2026_state_v1';
+    const EXAM_DURATION_SEC = 2 * 3600 + 30 * 60; // 02:30:00 = 9000s
+
+    let state = {
+      view: 'home', // 'home' | 'exam' | 'result'
+      darkMode: false,
+      selectedMode: 'real', // 'real' | 'study'
+      activeSession: null, // { sessionId, title, isCustom, questions, currentIndex, answers: {}, flagged: {}, timeLeft, timerPaused, timerHidden, startedAt }
+      savedExams: {}, // { prova1: { currentIndex, answers, flagged, timeLeft, mode }, ... }
+      bestScores: {}, // { prova1: { score, total, pct, passed, date }, ... }
+      lastResult: null,
+      reviewFilter: 'all', // 'all' | 'wrong' | 'right' | 'flagged'
+      showMapModal: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.darkMode = !!parsed.darkMode;
+          state.selectedMode = parsed.selectedMode || 'real';
+          state.savedExams = parsed.savedExams || {};
+          state.bestScores = parsed.bestScores || {};
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar estado:', err);
+      }
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          darkMode: state.darkMode,
+          selectedMode: state.selectedMode,
+          savedExams: state.savedExams,
+          bestScores: state.bestScores
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (err) {
+        console.warn('Erro ao salvar estado:', err);
+      }
+    }
+
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 3. CONTROLE DO CRONÔMETRO
+    // =========================================================================
+    let timerInterval = null;
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (!state.activeSession || state.view !== 'exam') {
+          stopTimer();
+          return;
+        }
+        if (state.activeSession.mode === 'real' && !state.activeSession.timerPaused) {
+          if (state.activeSession.timeLeft > 0) {
+            state.activeSession.timeLeft--;
+            persistActiveExam();
+            const timerEl = document.getElementById('timer-display');
+            if (timerEl) {
+              timerEl.textContent = state.activeSession.timerHidden
+                ? '••:••:••'
+                : formatTime(state.activeSession.timeLeft);
+              if (state.activeSession.timeLeft <= 600) {
+                timerEl.classList.add('text-rose-500', 'animate-pulse');
+              }
+            }
+          } else {
+            stopTimer();
+            finishExam(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function persistActiveExam() {
+      const s = state.activeSession;
+      if (!s || s.isCustom) return;
+      state.savedExams[s.sessionId] = {
+        currentIndex: s.currentIndex,
+        answers: s.answers,
+        flagged: s.flagged,
+        timeLeft: s.timeLeft,
+        mode: s.mode
+      };
+      saveState();
+    }
+
+    // =========================================================================
+    // 4. MODAIS PERSONALIZADOS (SEM ALERT / CONFIRM)
+    // =========================================================================
+    function showModal({ title, message, confirmText = 'Confirmar', cancelText = 'Cancelar', danger = false, onConfirm }) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl transform transition-all">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">${title}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${message}</p>
+          <div class="flex gap-3 justify-end">
+            ${cancelText ? `<button id="modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">${cancelText}</button>` : ''}
+            <button id="modal-confirm" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} active:scale-95 transition">${confirmText}</button>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+
+      const close = () => {
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+        root.innerHTML = '';
+      };
+
+      if (cancelText) {
+        document.getElementById('modal-cancel').onclick = close;
+      }
+      document.getElementById('modal-confirm').onclick = () => {
+        close();
+        if (onConfirm) onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 5. AÇÕES DO SIMULADO
+    // =========================================================================
+    function startExam(examId, resume = false) {
+      const exam = EXAMS_DATA.find(e => e.id === examId);
+      if (!exam) return;
+
+      const saved = resume ? state.savedExams[examId] : null;
+      state.activeSession = {
+        sessionId: exam.id,
+        title: exam.title,
+        isCustom: false,
+        mode: saved ? saved.mode : state.selectedMode,
+        questions: exam.questions,
+        currentIndex: saved ? saved.currentIndex : 0,
+        answers: saved ? { ...saved.answers } : {},
+        flagged: saved ? { ...saved.flagged } : {},
+        timeLeft: saved ? saved.timeLeft : EXAM_DURATION_SEC,
+        timerPaused: false,
+        timerHidden: false
+      };
+
+      if (!resume) {
+        persistActiveExam();
+      }
+      state.view = 'exam';
+      state.showMapModal = false;
+      render();
+      startTimer();
+    }
+
+    function startQuickTraining(filterType, filterValue) {
+      let allQuestions = [];
+      EXAMS_DATA.forEach(ex => {
+        allQuestions = allQuestions.concat(ex.questions);
+      });
+
+      let filtered = [];
+      let title = '';
+      if (filterType === 'module') {
+        filtered = allQuestions.filter(q => q.m === filterValue);
+        title = `Treino — ${MODULES_INFO[filterValue].short} (${filtered.length} questões)`;
+      } else if (filterType === 'arvore') {
+        filtered = allQuestions.filter(q => q.t === 'arvore');
+        title = `Treino — Árvore de Decisão (${filtered.length} questões)`;
+      }
+
+      state.activeSession = {
+        sessionId: `treino_${filterType}_${filterValue}`,
+        title,
+        isCustom: true,
+        mode: state.selectedMode,
+        questions: filtered,
+        currentIndex: 0,
+        answers: {},
+        flagged: {},
+        timeLeft: filtered.length * 180,
+        timerPaused: false,
+        timerHidden: false
+      };
+
+      state.view = 'exam';
+      state.showMapModal = false;
+      render();
+      startTimer();
+    }
+
+    function selectOption(optIndex) {
+      const s = state.activeSession;
+      if (!s) return;
+      // No modo estudo, se já respondeu, não permite trocar para manter feedback honesto
+      if (s.mode === 'study' && s.answers[s.currentIndex] !== undefined) return;
+
+      s.answers[s.currentIndex] = optIndex;
+      persistActiveExam();
+      render();
+    }
+
+    function toggleFlag() {
+      const s = state.activeSession;
+      if (!s) return;
+      if (s.flagged[s.currentIndex]) {
+        delete s.flagged[s.currentIndex];
+      } else {
+        s.flagged[s.currentIndex] = true;
+      }
+      persistActiveExam();
+      render();
+    }
+
+    function goToQuestion(idx) {
+      const s = state.activeSession;
+      if (!s || idx < 0 || idx >= s.questions.length) return;
+      s.currentIndex = idx;
+      state.showMapModal = false;
+      persistActiveExam();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function requestFinishExam() {
+      const s = state.activeSession;
+      if (!s) return;
+      const total = s.questions.length;
+      const answeredCount = Object.keys(s.answers).length;
+      const unanswered = total - answeredCount;
+
+      const msg = unanswered > 0
+        ? `Você respondeu <strong>${answeredCount} de ${total}</strong> questões. Ainda restam <strong>${unanswered} questão(ões) em branco</strong>. Deseja finalizar e corrigir a prova agora?`
+        : `Você respondeu todas as <strong>${total} questões</strong>. Deseja finalizar a prova e ver seu resultado detalhado?`;
+
+      showModal({
+        title: 'Finalizar Simulado?',
+        message: msg,
+        confirmText: 'Sim, Finalizar',
+        cancelText: 'Continuar Prova',
+        danger: false,
+        onConfirm: () => finishExam(false)
+      });
+    }
+
+    function finishExam(timeExpired = false) {
+      stopTimer();
+      const s = state.activeSession;
+      if (!s) return;
+
+      const total = s.questions.length;
+      let correct = 0;
+      const modStats = {
+        1: { correct: 0, total: 0 },
+        2: { correct: 0, total: 0 },
+        3: { correct: 0, total: 0 },
+        4: { correct: 0, total: 0 }
+      };
+
+      s.questions.forEach((q, idx) => {
+        modStats[q.m].total++;
+        if (s.answers[idx] === q.a) {
+          correct++;
+          modStats[q.m].correct++;
+        }
+      });
+
+      const pct = Math.round((correct / total) * 100);
+      const passed = pct >= 70;
+      const initialDuration = s.isCustom ? total * 180 : EXAM_DURATION_SEC;
+      const elapsedSec = Math.max(1, initialDuration - s.timeLeft);
+
+      if (!s.isCustom) {
+        const prevBest = state.bestScores[s.sessionId];
+        if (!prevBest || pct >= prevBest.pct) {
+          state.bestScores[s.sessionId] = {
+            score: correct,
+            total,
+            pct,
+            passed,
+            date: new Date().toLocaleDateString('pt-BR')
+          };
+        }
+        delete state.savedExams[s.sessionId];
+        saveState();
+      }
+
+      state.lastResult = {
+        sessionId: s.sessionId,
+        title: s.title,
+        isCustom: s.isCustom,
+        questions: s.questions,
+        answers: { ...s.answers },
+        flagged: { ...s.flagged },
+        correct,
+        wrong: total - correct,
+        total,
+        pct,
+        passed,
+        elapsedSec,
+        modStats,
+        timeExpired
+      };
+
+      state.activeSession = null;
+      state.reviewFilter = 'all';
+      state.view = 'result';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exitExamToHome() {
+      showModal({
+        title: 'Sair para o Início?',
+        message: state.activeSession?.isCustom
+          ? 'O progresso deste treino rápido será descartado. Deseja voltar à tela inicial?'
+          : 'Seu progresso e cronômetro estão salvos automaticamente. Você poderá continuar esta prova depois. Deseja voltar ao início?',
+        confirmText: 'Sair para Início',
+        cancelText: 'Voltar à Prova',
+        onConfirm: () => {
+          stopTimer();
+          persistActiveExam();
+          state.activeSession = null;
+          state.view = 'home';
+          render();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDERIZAÇÃO DAS TELAS (MOBILE-FIRST)
+    // =========================================================================
+    function renderHeaderBar() {
+      return `
+        <header class="sticky top-0 z-30 bg-navy-900 text-white px-4 py-3 shadow-md flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-extrabold text-sm">
+              CPA
+            </div>
+            <div>
+              <h1 class="text-sm font-bold leading-tight tracking-tight">Simulado CPA 2026</h1>
+              <p class="text-[11px] text-slate-300 leading-tight">ANBIMA • Regras Atualizadas</p>
+            </div>
+          </div>
+          <button onclick="toggleTheme()" aria-label="Alternar tema claro ou escuro" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-slate-200">
+            ${state.darkMode
+              ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`
+              : `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`
+            }
+          </button>
+        </header>
+      `;
+    }
+
+    function renderHomeView() {
+      return `
+        ${renderHeaderBar()}
+        <main class="flex-1 px-4 py-5 space-y-6 pb-10">
+          <!-- Banner Raio-X CPA 2026 -->
+          <section class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-4 shadow-lg border border-slate-700/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Padrão Oficial ANBIMA 2026
+              </span>
+              <span class="text-xs text-slate-300 font-medium">150 Questões</span>
+            </div>
+            <h2 class="text-lg font-extrabold mb-1">Pronto para a sua aprovação?</h2>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Treine no celular com as 3 provas completas (40 casos práticos + 10 árvores de decisão por prova).
+            </p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-base font-extrabold text-white">50</div>
+                <div class="text-[11px] text-slate-300">Questões</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-base font-extrabold text-emerald-400">2h30</div>
+                <div class="text-[11px] text-slate-300">Duração</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-base font-extrabold text-amber-400">70% (35)</div>
+                <div class="text-[11px] text-slate-300">Aprovação</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Seletor de Modo de Realização -->
+          <section class="bg-white dark:bg-navy-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              1. Escolha o Modo de Realização
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="state.selectedMode='real'; saveState(); render();"
+                class="p-3 rounded-xl border-2 text-left transition active:scale-98 ${state.selectedMode === 'real'
+                  ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 dark:border-emerald-500'
+                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">Modo Prova Real</span>
+                  <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${state.selectedMode === 'real' ? 'border-emerald-600' : 'border-slate-400'}">
+                    ${state.selectedMode === 'real' ? '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>' : ''}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                  Cronômetro de 02:30:00 e gabarito comentado somente ao finalizar.
+                </p>
+              </button>
+
+              <button onclick="state.selectedMode='study'; saveState(); render();"
+                class="p-3 rounded-xl border-2 text-left transition active:scale-98 ${state.selectedMode === 'study'
+                  ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 dark:border-emerald-500'
+                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">Modo Estudo</span>
+                  <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${state.selectedMode === 'study' ? 'border-emerald-600' : 'border-slate-400'}">
+                    ${state.selectedMode === 'study' ? '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>' : ''}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                  Sem pressão de tempo. Mostra acerto e explicação logo após cada resposta.
+                </p>
+              </button>
+            </div>
+          </section>
+
+          <!-- Lista das 3 Provas Completas -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                2. Provas Completas (50 Questões)
+              </h2>
+            </div>
+
+            ${EXAMS_DATA.map((exam, index) => {
+              const saved = state.savedExams[exam.id];
+              const best = state.bestScores[exam.id];
+              const answeredCount = saved ? Object.keys(saved.answers).length : 0;
+
+              return `
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-navy-900 text-white dark:bg-slate-800">
+                          PROVA ${index + 1}
+                        </span>
+                        ${best ? `
+                          <span class="text-xs font-bold px-2 py-0.5 rounded-md ${best.passed
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}">
+                            Melhor: ${best.pct}% (${best.score}/${best.total})
+                          </span>
+                        ` : ''}
+                      </div>
+                      <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1.5">${exam.title}</h3>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${exam.subtitle}</p>
+                    </div>
+                  </div>
+
+                  ${saved ? `
+                    <div class="bg-slate-50 dark:bg-navy-950 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800">
+                      <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-amber-600 dark:text-amber-400">Em andamento (${saved.mode === 'real' ? 'Modo Prova' : 'Modo Estudo'})</span>
+                        <span class="text-slate-700 dark:text-slate-300">${answeredCount}/50 respondidas</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" style="width: ${(answeredCount / 50) * 100}%"></div>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                      <button onclick="startExam('${exam.id}', true)"
+                        class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-98 transition">
+                        Continuar Prova
+                      </button>
+                      <button onclick="confirmRestartExam('${exam.id}')"
+                        class="py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm active:scale-98 transition">
+                        Reiniciar
+                      </button>
+                    </div>
+                  ` : `
+                    <button onclick="startExam('${exam.id}', false)"
+                      class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs active:scale-98 transition flex items-center justify-center gap-2">
+                      <span>Iniciar Prova ${index + 1}</span>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </section>
+
+          <!-- Treino Rápido por Módulo ou Árvore de Decisão -->
+          <section class="bg-white dark:bg-navy-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
+            <div>
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                3. Treino Rápido Direcionado
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Pratique todas as questões de um módulo específico ou treine exclusivamente diálogos de Árvore de Decisão.
+              </p>
+            </div>
+
+            <button onclick="startQuickTraining('arvore', 'all')"
+              class="w-full p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-left flex items-center justify-between active:scale-98 transition">
+              <div>
+                <div class="text-sm font-bold text-amber-800 dark:text-amber-300">Árvore de Decisão (30 Questões)</div>
+                <div class="text-xs text-amber-700/80 dark:text-amber-400/80">Simulações de diálogo real entre Profissional e Cliente</div>
+              </div>
+              <span class="text-amber-700 dark:text-amber-300 font-bold text-sm">Treinar →</span>
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${[1, 2, 3, 4].map(m => {
+                const count = m === 1 ? 30 : m === 2 ? 60 : m === 3 ? 45 : 15;
+                return `
+                  <button onclick="startQuickTraining('module', ${m})"
+                    class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-left transition active:scale-98">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xs font-extrabold text-slate-900 dark:text-white">${MODULES_INFO[m].short}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        Peso ${MODULES_INFO[m].weight}
+                      </span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">${MODULES_INFO[m].name.replace(/^Módulo \d: /, '')}</div>
+                    <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1.5">${count} questões →</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function confirmRestartExam(examId) {
+      showModal({
+        title: 'Reiniciar Prova?',
+        message: 'Isso apagará as respostas marcadas na tentativa atual em andamento e reiniciará o cronômetro para 02:30:00.',
+        confirmText: 'Sim, Reiniciar',
+        cancelText: 'Cancelar',
+        danger: true,
+        onConfirm: () => startExam(examId, false)
+      });
+    }
+
+    function renderExamView() {
+      const s = state.activeSession;
+      if (!s) return '';
+      const q = s.questions[s.currentIndex];
+      const total = s.questions.length;
+      const userAnswer = s.answers[s.currentIndex];
+      const isFlagged = !!s.flagged[s.currentIndex];
+      const showImmediateFeedback = s.mode === 'study' && userAnswer !== undefined;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      return `
+        <!-- Cabeçalho Fixo da Prova -->
+        <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-md">
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10">
+            <button onclick="exitExamToHome()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>Sair</span>
+            </button>
+
+            <div class="text-center">
+              <div class="text-xs font-extrabold tracking-wide">
+                Questão <span class="text-emerald-400 text-sm">${s.currentIndex + 1}</span> de ${total}
+              </div>
+              <div class="text-[10px] text-slate-300 truncate max-w-[150px]">${s.title}</div>
+            </div>
+
+            ${s.mode === 'real' ? `
+              <button onclick="toggleTimerVisibility()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 flex items-center gap-1.5 text-xs font-mono font-bold">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span id="timer-display" class="${s.timeLeft <= 600 ? 'text-rose-400' : ''}">${s.timerHidden ? '••:••:••' : formatTime(s.timeLeft)}</span>
+              </button>
+            ` : `
+              <span class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold">
+                Modo Estudo
+              </span>
+            `}
+          </div>
+
+          <!-- Sub-barra: Módulo, Tipo, Bandeira e Mapa -->
+          <div class="px-3 py-2 bg-navy-950/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                ${MODULES_INFO[q.m].short}
+              </span>
+              ${q.t === 'arvore' ? `
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                  Árvore de Decisão
+                </span>
+              ` : `
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/10 text-slate-300">
+                  Caso Prático
+                </span>
+              `}
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleFlag()" aria-label="Marcar questão para revisão"
+                class="p-2 rounded-lg border text-xs font-semibold flex items-center gap-1 transition active:scale-95 ${isFlagged
+                  ? 'bg-amber-500 text-navy-950 border-amber-400'
+                  : 'bg-white/5 text-slate-300 border-white/15 hover:bg-white/10'}">
+                <svg class="w-4 h-4" fill="${isFlagged ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                <span class="hidden sm:inline">${isFlagged ? 'Marcada' : 'Revisar'}</span>
+              </button>
+
+              <button onclick="state.showMapModal=true; render();"
+                class="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <span>Mapa</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra de Progresso -->
+          <div class="w-full h-1 bg-slate-800">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${((s.currentIndex + 1) / total) * 100}%"></div>
+          </div>
+        </header>
+
+        <!-- Corpo da Questão -->
+        <main class="flex-1 px-4 py-5 pb-28 space-y-4">
+          ${q.t === 'arvore' && q.d ? `
+            <div class="bg-slate-100 dark:bg-navy-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                <span>Simulação de Atendimento ao Cliente</span>
+              </div>
+              ${q.d.map(msg => `
+                <div class="p-3 rounded-xl text-sm leading-relaxed ${msg.s === 'Cliente'
+                  ? 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'
+                  : 'bg-navy-900 text-white ml-4'}">
+                  <div class="text-[11px] font-extrabold uppercase tracking-wide mb-1 ${msg.s === 'Cliente' ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-400'}">
+                    ${msg.s}:
+                  </div>
+                  <p>“${msg.text}”</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Enunciado -->
+          <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800">
+            <p class="text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
+              ${q.q}
+            </p>
+          </div>
+
+          <!-- Alternativas -->
+          <div class="space-y-2.5">
+            ${q.o.map((optText, idx) => {
+              const isSelected = userAnswer === idx;
+              const isCorrect = q.a === idx;
+              let cardStyle = 'bg-white dark:bg-navy-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700';
+              let badgeStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+
+              if (showImmediateFeedback) {
+                if (isCorrect) {
+                  cardStyle = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-600 dark:border-emerald-500 ring-1 ring-emerald-500';
+                  badgeStyle = 'bg-emerald-600 text-white';
+                } else if (isSelected && !isCorrect) {
+                  cardStyle = 'bg-rose-50 dark:bg-rose-950/50 border-rose-600 dark:border-rose-500 ring-1 ring-rose-500';
+                  badgeStyle = 'bg-rose-600 text-white';
+                }
+              } else if (isSelected) {
+                cardStyle = 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-600 dark:border-blue-500 ring-1 ring-blue-500';
+                badgeStyle = 'bg-blue-600 text-white';
+              }
+
+              return `
+                <button onclick="selectOption(${idx})"
+                  class="w-full p-3.5 rounded-2xl border-2 text-left transition active:scale-99 flex items-start gap-3 ${cardStyle}">
+                  <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs font-extrabold mt-0.5 ${badgeStyle}">
+                    ${letters[idx]}
+                  </span>
+                  <span class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed flex-1">
+                    ${optText}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Feedback Imediato no Modo Estudo -->
+          ${showImmediateFeedback ? `
+            <div class="rounded-2xl p-4 border-l-4 ${userAnswer === q.a
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-600 text-emerald-950 dark:text-emerald-100'
+              : 'bg-rose-50 dark:bg-rose-950/40 border-rose-600 text-rose-950 dark:text-rose-100'}">
+              <div class="flex items-center gap-2 font-extrabold text-sm mb-1.5">
+                ${userAnswer === q.a
+                  ? '<span>✓ Resposta Correta!</span>'
+                  : `<span>✕ Resposta Incorreta (Gabarito: ${letters[q.a]})</span>`}
+              </div>
+              <p class="text-xs leading-relaxed opacity-95">
+                <strong>Explicação:</strong> ${q.e}
+              </p>
+            </div>
+          ` : ''}
+        </main>
+
+        <!-- Barra Inferior Fixa de Navegação -->
+        <footer class="fixed bottom-0 left-0 right-0 z-30 bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-slate-800 px-4 py-3">
+          <div class="max-w-2xl mx-auto flex items-center justify-between gap-2.5">
+            <button onclick="goToQuestion(${s.currentIndex - 1})" ${s.currentIndex === 0 ? 'disabled' : ''}
+              class="flex-1 py-3 px-3 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 active:scale-95 transition">
+              ← Anterior
+            </button>
+
+            <button onclick="requestFinishExam()"
+              class="py-3 px-4 rounded-xl font-bold text-sm bg-navy-900 dark:bg-slate-700 text-white hover:bg-navy-800 active:scale-95 transition">
+              Finalizar
+            </button>
+
+            ${s.currentIndex < total - 1 ? `
+              <button onclick="goToQuestion(${s.currentIndex + 1})"
+                class="flex-1 py-3 px-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">
+                Próxima →
+              </button>
+            ` : `
+              <button onclick="requestFinishExam()"
+                class="flex-1 py-3 px-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">
+                Concluir ✓
+              </button>
+            `}
+          </div>
+        </footer>
+
+        <!-- Drawer / Modal Mapa de Questões -->
+        ${state.showMapModal ? renderQuestionMapModal() : ''}
+      `;
+    }
+
+    function toggleTimerVisibility() {
+      if (!state.activeSession) return;
+      state.activeSession.timerHidden = !state.activeSession.timerHidden;
+      render();
+    }
+
+    function renderQuestionMapModal() {
+      const s = state.activeSession;
+      if (!s) return '';
+      const total = s.questions.length;
+      const answeredCount = Object.keys(s.answers).length;
+      const flaggedCount = Object.keys(s.flagged).length;
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div class="bg-white dark:bg-navy-900 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[85vh] flex flex-col border-t sm:border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Mapa de Questões</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  ${answeredCount}/${total} respondidas • ${flaggedCount} marcada(s)
+                </p>
+              </div>
+              <button onclick="state.showMapModal=false; render();" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm">
+                ✕
+              </button>
+            </div>
+
+            <!-- Legenda -->
+            <div class="flex items-center gap-4 py-2.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 flex-wrap">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span> Respondida</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-800 inline-block"></span> Em branco</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Marcada p/ revisão</span>
+            </div>
+
+            <!-- Grade Numérica -->
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 overflow-y-auto py-2 pr-1">
+              ${s.questions.map((_, idx) => {
+                const isCurrent = idx === s.currentIndex;
+                const isAns = s.answers[idx] !== undefined;
+                const isFlg = !!s.flagged[idx];
+
+                let btnClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+                if (isAns) btnClass = 'bg-emerald-600 text-white';
+                if (isFlg) btnClass = 'bg-amber-500 text-navy-950 font-extrabold';
+                if (isCurrent) btnClass += ' ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-navy-900';
+
+                return `
+                  <button onclick="goToQuestion(${idx})"
+                    class="h-10 rounded-xl text-xs font-bold flex items-center justify-center transition active:scale-90 ${btnClass}">
+                    ${idx + 1}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="pt-3 mt-2 border-t border-slate-200 dark:border-slate-800">
+              <button onclick="state.showMapModal=false; requestFinishExam();"
+                class="w-full py-3 rounded-xl bg-navy-900 dark:bg-emerald-600 text-white font-bold text-sm">
+                Finalizar e Corrigir Prova
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultView() {
+      const r = state.lastResult;
+      if (!r) return renderHomeView();
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const filteredList = r.questions
+        .map((q, idx) => ({ q, idx, userAns: r.answers[idx], isFlg: !!r.flagged[idx] }))
+        .filter(item => {
+          if (state.reviewFilter === 'wrong') return item.userAns !== item.q.a;
+          if (state.reviewFilter === 'right') return item.userAns === item.q.a;
+          if (state.reviewFilter === 'flagged') return item.isFlg;
+          return true;
+        });
+
+      return `
+        ${renderHeaderBar()}
+        <main class="flex-1 px-4 py-5 space-y-5 pb-12">
+          <!-- Card Principal de Resultado -->
+          <section class="rounded-2xl p-5 text-white shadow-lg ${r.passed
+            ? 'bg-gradient-to-br from-emerald-700 to-emerald-900'
+            : 'bg-gradient-to-br from-rose-700 to-navy-900'}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/20">
+                ${r.passed ? 'APROVADO (≥ 70%)' : 'REPROVADO (< 70%)'}
+              </span>
+              <span class="text-xs opacity-90">Tempo: ${formatTime(r.elapsedSec)}</span>
+            </div>
+
+            <div class="my-3 flex items-baseline gap-3">
+              <div class="text-4xl font-extrabold">${r.pct}%</div>
+              <div class="text-sm opacity-90 font-medium">
+                (${r.correct} acertos de ${r.total} questões)
+              </div>
+            </div>
+
+            <p class="text-xs opacity-90 leading-relaxed mb-4">
+              ${r.passed
+                ? 'Excelente desempenho! Você atingiu a nota mínima de 70% exigida pela ANBIMA na certificação CPA 2026.'
+                : 'Continue praticando! Revise as questões erradas abaixo e foque nos módulos com menor percentual de acerto.'}
+            </p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="state.view='home'; render();"
+                class="py-2.5 px-4 rounded-xl bg-white text-slate-900 font-bold text-xs active:scale-95 transition">
+                ← Voltar ao Início
+              </button>
+              ${!r.isCustom ? `
+                <button onclick="startExam('${r.sessionId}', false)"
+                  class="py-2.5 px-4 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs active:scale-95 transition">
+                  Refazer Prova
+                </button>
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- Desempenho por Módulo -->
+          <section class="bg-white dark:bg-navy-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              Desempenho por Módulo ANBIMA
+            </h2>
+            <div class="space-y-3">
+              ${[1, 2, 3, 4].map(m => {
+                const st = r.modStats[m];
+                if (!st || st.total === 0) return '';
+                const mPct = Math.round((st.correct / st.total) * 100);
+                return `
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                      <span class="text-slate-800 dark:text-slate-200">${MODULES_INFO[m].short} (${MODULES_INFO[m].weight})</span>
+                      <span class="${mPct >= 70 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                        ${st.correct}/${st.total} (${mPct}%)
+                      </span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full ${mPct >= 70 ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${mPct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Gabarito Comentado e Revisão -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Gabarito Comentado
+              </h2>
+            </div>
+
+            <!-- Filtros de Revisão -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${[
+                { id: 'all', label: `Todas (${r.total})` },
+                { id: 'wrong', label: `Erradas (${r.wrong})` },
+                { id: 'right', label: `Acertadas (${r.correct})` },
+                { id: 'flagged', label: `Marcadas (${Object.keys(r.flagged).length})` }
+              ].map(tab => `
+                <button onclick="state.reviewFilter='${tab.id}'; render();"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${state.reviewFilter === tab.id
+                    ? 'bg-navy-900 dark:bg-emerald-600 text-white'
+                    : 'bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                  ${tab.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Lista de Questões Revisadas -->
+            <div class="space-y-3">
+              ${filteredList.length === 0 ? `
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200 dark:border-slate-800">
+                  Nenhuma questão encontrada neste filtro.
+                </div>
+              ` : filteredList.map(({ q, idx, userAns, isFlg }) => {
+                const isRight = userAns === q.a;
+                return `
+                  <article class="bg-white dark:bg-navy-900 rounded-2xl p-4 shadow-xs border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${isRight
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'}">
+                          Q${idx + 1} • ${isRight ? 'Acertou' : userAns === undefined ? 'Em branco' : 'Errou'}
+                        </span>
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${MODULES_INFO[q.m].short}</span>
+                      </div>
+                      ${isFlg ? '<span class="text-[11px] font-bold text-amber-600 dark:text-amber-400">⚑ Marcada</span>' : ''}
+                    </div>
+
+                    ${q.t === 'arvore' && q.d ? `
+                      <div class="bg-slate-50 dark:bg-navy-950 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs italic text-slate-700 dark:text-slate-300">
+                        ${q.d.map(m => `<div><strong>${m.s}:</strong> “${m.text}”</div>`).join('')}
+                      </div>
+                    ` : ''}
+
+                    <p class="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
+                      ${q.q}
+                    </p>
+
+                    <div class="space-y-1.5 text-xs">
+                      ${q.o.map((opt, oIdx) => {
+                        const isCorrectOpt = oIdx === q.a;
+                        const isUserOpt = oIdx === userAns;
+                        let cls = 'bg-slate-50 dark:bg-navy-950/60 text-slate-600 dark:text-slate-400 border-transparent';
+                        if (isCorrectOpt) {
+                          cls = 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-500 font-semibold';
+                        } else if (isUserOpt && !isCorrectOpt) {
+                          cls = 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-500 font-semibold';
+                        }
+                        return `
+                          <div class="p-2.5 rounded-xl border ${cls} flex items-start gap-2">
+                            <span class="font-extrabold">${letters[oIdx]})</span>
+                            <span class="flex-1">${opt}</span>
+                            ${isCorrectOpt ? '<span class="font-bold text-emerald-600 dark:text-emerald-400">✓</span>' : ''}
+                            ${isUserOpt && !isCorrectOpt ? '<span class="font-bold text-rose-600 dark:text-rose-400">✕</span>' : ''}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <div class="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <strong class="text-navy-900 dark:text-blue-300">Explicação:</strong> ${q.e}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (state.view === 'home') {
+        app.innerHTML = renderHomeView();
+      } else if (state.view === 'exam') {
+        app.innerHTML = renderExamView();
+      } else if (state.view === 'result') {
+        app.innerHTML = renderResultView();
+      }
+    }
+
+    // Inicialização
+    loadState();
+    render();
+  </script>
+</body>
+</html>
